@@ -46,7 +46,7 @@ export function MenuAdmin({ nome }: { nome: string }) {
   return (
     <aside className="flex w-full flex-col gap-6 bg-preto px-4 py-5 text-white md:sticky md:top-0 md:h-screen md:w-[240px] md:shrink-0 md:py-6">
       <div className="flex items-center gap-2.5 px-2">
-        <Image src="/simbolo-claro.png" alt="Mascate" width={28} height={22} className="h-[22px] w-auto" />
+        <Image src="/simbolo-claro.png" alt="Mascate" width={80} height={40} className="h-[22px] w-auto" />
         <span className="text-xs font-extrabold tracking-[0.08em] text-amarelo">ADMIN</span>
       </div>
       <nav aria-label="Admin" className="flex gap-1 overflow-x-auto text-[15px] font-bold md:flex-col">

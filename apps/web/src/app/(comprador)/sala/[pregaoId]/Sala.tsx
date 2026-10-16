@@ -135,7 +135,7 @@ export function Sala({ pregaoId }: { pregaoId: string }) {
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-3 md:px-8 md:py-4">
         <div className="flex min-w-0 items-center gap-4">
           <Link href="/pregoes" aria-label="Voltar aos pregões" className="hidden shrink-0 md:block">
-            <Image src="/simbolo-claro.png" alt="Mascate" width={64} height={26} className="h-[26px] w-auto" />
+            <Image src="/simbolo-claro.png" alt="Mascate" width={80} height={40} className="h-[26px] w-auto" />
           </Link>
           <span className="hidden truncate font-bold md:inline">
             Pregão de {estado.categoria} · {dia(estado.inicio)}, {hora(estado.inicio)}
