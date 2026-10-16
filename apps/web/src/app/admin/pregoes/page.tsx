@@ -1,5 +1,7 @@
-import { EmConstrucao } from '@/components/EmConstrucao';
+import { PregoesLista } from './PregoesLista';
+
+export const metadata = { title: 'Pregões · Admin · Mascate B2B' };
 
 export default function Page() {
-  return <EmConstrucao titulo="Admin · montar pregão" mockup="AdminPregao.html" semLogo />;
+  return <PregoesLista />;
 }

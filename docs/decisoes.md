@@ -53,3 +53,14 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
   pedido de contato ou nome do vendedor no nome/descrição/marca). Se a checagem acusar algo,
   o admin precisa confirmar que conferiu; a API exige essa confirmação.
 - Fotos no Cloudflare R2. Sem as variáveis do R2, em desenvolvimento, ficam em `apps/api/uploads`.
+
+## Pregões e motor
+- Rascunho já guarda a ordem como slots principais (com horários planejados); salvar reescreve os slots.
+  Edição só antes do início; depois disso a ordem trava.
+- Publicar exige pelo menos 1 lote e início no futuro. Despublicar volta para rascunho (só antes do início).
+- O motor não consulta o banco o tempo todo: só nos marcos (início, virada de slot, fim de fase),
+  calculados a partir dos slots. Assim o Neon hiberna fora dos pregões.
+- Ao fim do bloco principal o motor cria os slots de repescagem (lotes sem interesse, ordem aleatória,
+  até o máximo do pregão). Sem lotes para repescar, o pregão encerra direto.
+- Eventos Socket.io no namespace `/pregao` (sala `pregao:<id>`): `slot:changed` e `phase:changed`.
+- "Copiar lista para WhatsApp" monta o convite com os itens em ordem alfabética.

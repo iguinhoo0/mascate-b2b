@@ -74,3 +74,42 @@ export function linkWhatsapp(tel: string, mensagem: string): string {
   if (d.length <= 11) d = `55${d}`;
   return `https://wa.me/${d}?text=${encodeURIComponent(mensagem)}`;
 }
+
+// ───────────── Admin · pregões ─────────────
+
+export const pregaoSchema = z.object({
+  categoriaId: z.string().min(1, 'Escolha a categoria'),
+  titulo: z.string().trim().max(80).nullable().optional(),
+  /** ISO em UTC. */
+  inicio: z.string().datetime({ offset: true, message: 'Data e hora inválidas' }),
+  duracaoLoteSegundos: z.number().int().min(60).max(1800).default(300),
+  duracaoRepescagemSegundos: z.number().int().min(30).max(900).default(120),
+  maxLotesRepescagem: z.number().int().min(0).max(20).default(10),
+  loteIds: z.array(z.string()).max(20, 'No máximo 20 lotes por pregão'),
+});
+export type PregaoEntrada = z.infer<typeof pregaoSchema>;
+
+export interface SlotAdminDto {
+  id: string;
+  fase: 'principal' | 'repescagem';
+  ordem: number;
+  inicio: string;
+  fim: string;
+  lote: { id: string; nome: string; subcategoria: string | null; vendedorId: string; vendedor: string };
+  interesses: number;
+}
+
+export interface PregaoAdminDto {
+  id: string;
+  categoria: { id: string; nome: string };
+  titulo: string | null;
+  inicio: string;
+  fimPrincipal: string | null;
+  status: 'rascunho' | 'publicado' | 'ao_vivo' | 'repescagem' | 'encerrado';
+  duracaoLoteSegundos: number;
+  duracaoRepescagemSegundos: number;
+  maxLotesRepescagem: number;
+  slots: SlotAdminDto[];
+  interesses: number;
+  presentes: number;
+}

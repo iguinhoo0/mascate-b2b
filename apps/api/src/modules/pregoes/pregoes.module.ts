@@ -1,11 +1,14 @@
 import { Module } from '@nestjs/common';
+import { AdminPregoesController } from './admin-pregoes.controller';
+import { AdminPregoesService } from './admin-pregoes.service';
+import { MotorPregaoService } from './motor.service';
+import { PregaoGateway } from './pregao.gateway';
 import { PregoesController } from './pregoes.controller';
 import { PregoesService } from './pregoes.service';
 
-// Próximos passos: montagem/publicação (admin), job do pregão (@nestjs/schedule)
-// e gateway Socket.io com os eventos `slot:changed` e `phase:changed`.
 @Module({
-  controllers: [PregoesController],
-  providers: [PregoesService],
+  controllers: [PregoesController, AdminPregoesController],
+  providers: [PregoesService, AdminPregoesService, MotorPregaoService, PregaoGateway],
+  exports: [PregoesService, PregaoGateway],
 })
 export class PregoesModule {}
