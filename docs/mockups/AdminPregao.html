@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — montar pregão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 1440px. -->
+<div style="font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFFFFF; min-height: 1000px; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #111111; color: #FFFFFF; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<img src="assets/simbolo_claro.png" alt="Mascate" style="height: 22px; width: auto">
+<span style="font-size: 12px; font-weight: 800; color: #FFD400; letter-spacing: 0.08em">ADMIN</span>
+</div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px">
+<a href="AdminMetricas.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px">Métricas</a>
+<a href="AdminPregao.html" style="background: #2A2A2A; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 10px">Pregões</a>
+<a href="AdminInteresses.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between">Interesses <span style="background: #FF5A1F; color: #111111; font-size: 12px; padding: 2px 8px; border-radius: 999px">3</span></a>
+<a href="AdminLote.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px">Lotes</a>
+<a href="#empresas" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between">Empresas <span style="background: #FFD400; color: #111111; font-size: 12px; padding: 2px 8px; border-radius: 999px">4</span></a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 34px">Montar pregão</h1><span style="background: #EEEEEE; color: #333333; font-size: 13px; font-weight: 800; padding: 6px 10px; border-radius: 999px">Rascunho</span></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 700; font-size: 14px">Copiar lista para WhatsApp</button>
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 700; font-size: 14px">Salvar rascunho</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 10px; border: none; background: #111111; color: #FFD400; font: inherit; font-weight: 800; font-size: 14px">Publicar pregão</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="cat" style="font-size: 13px; font-weight: 700">Categoria do pregão</label><select id="cat" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 10px; font: inherit; background: #FFFFFF"><option selected>Alimentos e Bebidas</option><option>Embalagens</option><option>Higiene e Limpeza</option><option>Industrial e Manutenção</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="data" style="font-size: 13px; font-weight: 700">Data</label><input id="data" type="text" value="16/10/2026" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="inicio" style="font-size: 13px; font-weight: 700">Início</label><input id="inicio" type="text" value="15:30" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="tempo" style="font-size: 13px; font-weight: 700">Tempo por lote</label><input id="tempo" type="text" value="5 min" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="repes" style="font-size: 13px; font-weight: 700">Repescagem por lote</label><input id="repes" type="text" value="2 min" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px">Lotes aprovados · Alimentos e Bebidas</h2>
+<label for="busca" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar lote</label>
+<input id="busca" type="search" placeholder="Buscar por produto ou vendedor" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #EEEEEE"><div><div style="font-weight: 700">Café torrado e moído 500g</div><div style="font-size: 13px; color: #555555">[Vendedor A] · Mercearia</div></div><button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid #111111; background: #FFFFFF; color: #111111; font: inherit; font-weight: 800; font-size: 13px">Adicionar</button></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #EEEEEE"><div><div style="font-weight: 700">Doce de leite pastoso 400g</div><div style="font-size: 13px; color: #555555">[Vendedor B] · Doces</div></div><button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid #111111; background: #FFFFFF; color: #111111; font: inherit; font-weight: 800; font-size: 13px">Adicionar</button></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0"><div><div style="font-weight: 700">Molho de tomate sachê 340g</div><div style="font-size: 13px; color: #555555">[Vendedor C] · Conservas</div></div><button type="button" style="min-height: 40px; padding: 0 14px; border-radius: 10px; border: 2px solid #111111; background: #FFFFFF; color: #111111; font: inherit; font-weight: 800; font-size: 13px">Adicionar</button></div>
+</section>
+
+<section style="flex: 1.4 1 420px; min-width: 0; background: #FFFFFF; border: 3px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap"><h2 style="margin: 0; font-size: 18px">Ordem do pregão</h2><span style="font-size: 13px; color: #555555; font-weight: 600">4 lotes · 15:30 a 15:50 · repescagem até 15:58</span></div>
+<p style="margin: 0; font-size: 13px; color: #555555">Arraste para mudar a ordem. Nenhum vendedor aparece duas vezes seguidas.</p>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #FFFFFF"><span aria-hidden="true" style="color: #555555; font-weight: 800">⋮⋮</span><span style="width: 28px; height: 28px; border-radius: 8px; background: #111111; color: #FFFFFF; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">1</span><div style="flex: 1; min-width: 0"><div style="font-weight: 700">Chocolate ao leite 90g</div><div style="font-size: 13px; color: #555555">[Vendedor A] · 15:30–15:35</div></div><button type="button" aria-label="Remover Chocolate ao leite 90g" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 800; color: #555555">×</button></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #FFFFFF"><span aria-hidden="true" style="color: #555555; font-weight: 800">⋮⋮</span><span style="width: 28px; height: 28px; border-radius: 8px; background: #111111; color: #FFFFFF; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">2</span><div style="flex: 1; min-width: 0"><div style="font-weight: 700">Queijo muçarela peça 4kg</div><div style="font-size: 13px; color: #555555">[Vendedor B] · 15:35–15:40</div></div><button type="button" aria-label="Remover Queijo muçarela peça 4kg" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 800; color: #555555">×</button></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #FFFFFF"><span aria-hidden="true" style="color: #555555; font-weight: 800">⋮⋮</span><span style="width: 28px; height: 28px; border-radius: 8px; background: #111111; color: #FFFFFF; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">3</span><div style="flex: 1; min-width: 0"><div style="font-weight: 700">Biscoito recheado 130g</div><div style="font-size: 13px; color: #555555">[Vendedor C] · 15:40–15:45</div></div><button type="button" aria-label="Remover Biscoito recheado 130g" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 800; color: #555555">×</button></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; background: #FFFFFF"><span aria-hidden="true" style="color: #555555; font-weight: 800">⋮⋮</span><span style="width: 28px; height: 28px; border-radius: 8px; background: #111111; color: #FFFFFF; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">4</span><div style="flex: 1; min-width: 0"><div style="font-weight: 700">Bala de goma sortida 1kg</div><div style="font-size: 13px; color: #555555">[Vendedor A] · 15:45–15:50</div></div><button type="button" aria-label="Remover Bala de goma sortida 1kg" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 800; color: #555555">×</button></div>
+<div style="border: 2px dashed #111111; border-radius: 10px; padding: 14px; text-align: center; font-size: 14px; color: #555555; font-weight: 600">Adicione lotes da lista ao lado</div>
+</section>
+</div>
+</main>
+</div>
+</body>
+</html>

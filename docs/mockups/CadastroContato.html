@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro — contato e interesses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 390px. -->
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFFFFF">
+
+<header style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #111111">
+<a href="CadastroEmpresa.html" aria-label="Voltar" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+</a>
+<span style="font-size: 13px; font-weight: 700; color: #555555">Passo 2 de 2</span>
+</header>
+<div style="height: 4px; background: #111111" aria-hidden="true"><div style="width: 100%; height: 4px; background: #FF5A1F"></div></div>
+
+<form style="flex: 1 1 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 26px; line-height: 1.15">Quem vai participar dos pregões?</h1>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="nome" style="font-size: 14px; font-weight: 700">Seu nome</label>
+<input id="nome" type="text" placeholder="Nome e sobrenome" style="height: 48px; border-radius: 12px; border: 1px solid #111111; padding: 0 14px; font: inherit; font-size: 16px; background: #FFFFFF">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="email" style="font-size: 14px; font-weight: 700">E-mail</label>
+<input id="email" type="email" placeholder="voce@empresa.com.br" style="height: 48px; border-radius: 12px; border: 1px solid #111111; padding: 0 14px; font: inherit; font-size: 16px; background: #FFFFFF">
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="whats" style="font-size: 14px; font-weight: 700">WhatsApp</label>
+<input id="whats" type="tel" placeholder="(11) 90000-0000" style="height: 48px; border-radius: 12px; border: 1px solid #111111; padding: 0 14px; font: inherit; font-size: 16px; background: #FFFFFF">
+</div>
+
+<fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 8px">O que você compra? (escolha quantas quiser)</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFD400; font-size: 14px; font-weight: 700"><input type="checkbox" checked style="accent-color: #FFFFFF; margin: 0">Alimentos e Bebidas</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFD400; font-size: 14px; font-weight: 700"><input type="checkbox" checked style="accent-color: #FFFFFF; margin: 0">Embalagens</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 14px; font-weight: 600"><input type="checkbox" style="margin: 0">Higiene e Limpeza</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 14px; font-weight: 600"><input type="checkbox" style="margin: 0">Matéria-prima</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 14px; font-weight: 600"><input type="checkbox" style="margin: 0">Têxtil</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #111111; color: #FFD400; font-size: 14px; font-weight: 700"><input type="checkbox" checked style="accent-color: #FFFFFF; margin: 0">Industrial</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 14px; font-weight: 600"><input type="checkbox" style="margin: 0">Construção</label>
+<label style="display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 14px; font-weight: 600"><input type="checkbox" style="margin: 0">Eletroeletrônicos</label>
+</div>
+</fieldset>
+
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #333333; line-height: 1.45"><input type="checkbox" style="flex: 0 0 auto; margin: 1px 0 0; width: 18px; height: 18px"><span style="flex: 1 1 auto; min-width: 0">Li e aceito os <a href="#termos">termos de uso</a> e a <a href="#privacidade">política de privacidade</a>.</span></label>
+
+<button type="button" style="margin-top: auto; height: 56px; border: none; border-radius: 12px; background: #111111; color: #FFD400; font: inherit; font-weight: 800; font-size: 17px">Enviar cadastro</button>
+<p style="margin: 0; text-align: center; font-size: 13px; color: #555555">A gente confere e avisa pelo WhatsApp quando seu acesso estiver liberado.</p>
+</form>
+</div>
+</body>
+</html>

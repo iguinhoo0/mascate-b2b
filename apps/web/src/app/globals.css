@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/* Identidade "Oferta relâmpago" (ver docs/mockups/README.md) */
+@theme {
+  --color-amarelo: #ffd400;
+  --color-laranja: #ff5a1f;
+  --color-laranja-escuro: #c2410c;
+  --color-preto: #111111;
+  --color-grafite: #2a2a2a;
+  --color-cinza: #555555;
+  --color-cinza-claro: #eeeeee;
+  --color-creme: #fff3b0;
+  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-display: 'Archivo Black', 'Archivo', sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-preto);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar com código</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 390px. -->
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFFFFF">
+
+<header style="padding: 14px 16px; display: flex; align-items: center; border-bottom: 1px solid #111111">
+<a href="LandingDesktop.html" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: #111111">
+<img src="assets/simbolo.png" alt="" style="height: 22px; width: auto">
+<span style="font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 22px">MASCATE <span style="background: #111111; color: #FFD400; padding: 0 6px">B2B</span></span>
+</a>
+</header>
+
+<form style="flex: 1 1 auto; padding: 32px 16px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 28px; line-height: 1.15">Digite o código</h1>
+<p style="margin: 0; color: #333333; font-size: 15px; line-height: 1.5">Mandamos um código de 6 dígitos para <strong style="color: #111111">voce@empresa.com.br</strong>. Ele vale por 10 minutos.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="codigo" style="font-size: 14px; font-weight: 700">Código</label>
+<input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="482 9" style="height: 64px; border-radius: 14px; border: 3px solid #111111; padding: 0 18px; font: inherit; font-size: 32px; font-weight: 800; letter-spacing: 0.4em; background: #FFFFFF; color: #111111">
+</div>
+
+<button type="button" style="height: 56px; border: none; border-radius: 12px; background: #111111; color: #FFD400; font: inherit; font-weight: 800; font-size: 17px">Entrar</button>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 14px">
+<span style="color: #555555">Não chegou? Veja a caixa de spam.</span>
+<span style="color: #555555; font-weight: 600">Reenviar código em 0:48</span>
+<a href="#trocar" style="font-weight: 700; padding: 8px">Usar outro e-mail</a>
+</div>
+
+<div style="margin-top: auto; background: #FFD400; border-radius: 12px; padding: 14px; font-size: 13px; color: #333333; line-height: 1.5">Sem senha para lembrar. Você fica conectado por 30 dias neste aparelho.</div>
+</form>
+</div>
+</body>
+</html>

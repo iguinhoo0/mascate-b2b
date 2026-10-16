@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — cadastro de lote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 1440px. -->
+<div style="font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFFFFF; min-height: 1000px; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #111111; color: #FFFFFF; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<img src="assets/simbolo_claro.png" alt="Mascate" style="height: 22px; width: auto">
+<span style="font-size: 12px; font-weight: 800; color: #FFD400; letter-spacing: 0.08em">ADMIN</span>
+</div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px">
+<a href="AdminMetricas.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px">Métricas</a>
+<a href="AdminPregao.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px">Pregões</a>
+<a href="AdminInteresses.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between">Interesses <span style="background: #FF5A1F; color: #111111; font-size: 12px; padding: 2px 8px; border-radius: 999px">3</span></a>
+<a href="AdminLote.html" style="background: #2A2A2A; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 10px">Lotes</a>
+<a href="#empresas" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between">Empresas <span style="background: #FFD400; color: #111111; font-size: 12px; padding: 2px 8px; border-radius: 999px">4</span></a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 34px">Novo lote</h1>
+<div style="display: flex; gap: 10px">
+<button type="button" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #111111; background: #FFFFFF; font: inherit; font-weight: 700; font-size: 14px">Salvar rascunho</button>
+<button type="button" style="min-height: 44px; padding: 0 20px; border-radius: 10px; border: none; background: #111111; color: #FFD400; font: inherit; font-weight: 800; font-size: 14px">Salvar e aprovar</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<form style="flex: 1.6 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<fieldset style="margin: 0; border: 1px solid #111111; border-radius: 14px; background: #FFFFFF; padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<legend style="font-weight: 800; font-size: 16px; padding: 0 6px">Produto</legend>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="vend" style="font-size: 13px; font-weight: 700">Vendedor</label><select id="vend" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 10px; font: inherit; background: #FFFFFF"><option>[Vendedor A]</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="sub" style="font-size: 13px; font-weight: 700">Categoria</label><select id="sub" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 10px; font: inherit; background: #FFFFFF"><option>Alimentos e Bebidas</option><option>Higiene e Limpeza</option><option>Embalagens</option><option>Industrial e Manutenção</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nomep" style="font-size: 13px; font-weight: 700">Nome do produto</label><input id="nomep" type="text" value="Chocolate ao leite 90g" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="marca" style="font-size: 13px; font-weight: 700">Marca do produto (opcional)</label><input id="marca" type="text" placeholder="Marca na embalagem" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px"><label for="desc" style="font-size: 13px; font-weight: 700">Descrição</label><textarea id="desc" rows="3" style="border-radius: 10px; border: 1px solid #111111; padding: 10px 12px; font: inherit; background: #FFFFFF; resize: vertical">Caixas fechadas com 24 unidades, embalagem original.</textarea></div>
+<div style="grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<div style="width: 72px; height: 72px; border-radius: 10px; background: #EEEEEE"></div>
+<div style="width: 72px; height: 72px; border-radius: 10px; background: #EEEEEE"></div>
+<button type="button" style="width: 72px; height: 72px; border-radius: 10px; border: 2px dashed #111111; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; color: #555555">+ Foto</button>
+<span style="font-size: 13px; color: #555555">Até 5 fotos, sem logo ou contato do vendedor</span>
+</div>
+</fieldset>
+
+<fieldset style="margin: 0; border: 1px solid #111111; border-radius: 14px; background: #FFFFFF; padding: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<legend style="font-weight: 800; font-size: 16px; padding: 0 6px">Comercial</legend>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="preco" style="font-size: 13px; font-weight: 700">Preço unitário</label><input id="preco" type="text" value="R$ 2,89" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="unid" style="font-size: 13px; font-weight: 700">Unidade de venda</label><input id="unid" type="text" value="Caixa 24 un." style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="qtdt" style="font-size: 13px; font-weight: 700">Quantidade do lote</label><input id="qtdt" type="text" value="2.000 caixas" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="min" style="font-size: 13px; font-weight: 700">Pedido mínimo</label><input id="min" type="text" value="50 caixas" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="pag" style="font-size: 13px; font-weight: 700">Pagamento</label><input id="pag" type="text" value="Pix ou boleto 28 dias" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="frete" style="font-size: 13px; font-weight: 700">Frete</label><select id="frete" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 10px; font: inherit; background: #FFFFFF"><option>FOB</option><option>CIF</option><option>A combinar</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="orig" style="font-size: 13px; font-weight: 700">Cidade/UF de origem</label><input id="orig" type="text" value="Campinas/SP" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="disp" style="font-size: 13px; font-weight: 700">Disponibilidade</label><input id="disp" type="text" value="Pronta entrega" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; justify-content: flex-end"><span style="font-size: 13px; font-weight: 700">Valor total do lote</span><span style="height: 44px; display: flex; align-items: center; font-weight: 800">calculado · faixa do lead</span></div>
+</fieldset>
+
+<fieldset style="margin: 0; border: 1px solid #111111; border-radius: 14px; background: #FFFFFF; padding: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<legend style="font-weight: 800; font-size: 16px; padding: 0 6px">Campos da categoria · Alimentos e Bebidas</legend>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="val" style="font-size: 13px; font-weight: 700">Validade</label><input id="val" type="text" value="03/2027" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="cons" style="font-size: 13px; font-weight: 700">Conservação</label><select id="cons" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 10px; font: inherit; background: #FFFFFF"><option>Seco</option><option>Refrigerado</option><option>Congelado</option></select></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="reg" style="font-size: 13px; font-weight: 700">Registro sanitário</label><input id="reg" type="text" placeholder="SIF, SIE ou Anvisa, se houver" style="height: 44px; border-radius: 10px; border: 1px solid #111111; padding: 0 12px; font: inherit; background: #FFFFFF"></div>
+</fieldset>
+</form>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: #555555">COMO O COMPRADOR VÊ</span>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 16px; overflow: hidden">
+<div style="height: 150px; background: #EEEEEE; display: flex; align-items: center; justify-content: center; color: #555555; font-size: 13px; font-weight: 600">[Foto do lote]</div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 700; color: #C2410C">Alimentos e Bebidas</span>
+<span style="font-family: 'Archivo Black', sans-serif; font-size: 20px; font-weight: 700">Chocolate ao leite 90g</span>
+<span style="font-size: 22px; font-weight: 800">R$ 2,89 <span style="font-size: 13px; font-weight: 600; color: #555555">/ unidade</span></span>
+<span style="font-size: 13px; color: #333333">2.000 caixas · mínimo 50 · Seco · FOB</span>
+</div>
+</div>
+<div style="background: #FFF3B0; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 1.5; color: #5A3E0B">
+<strong style="display: block; margin-bottom: 4px">Confira o anonimato antes de aprovar</strong>
+Nome do produto, descrição e fotos sem nome, logo, telefone ou site do vendedor.
+</div>
+</aside>
+</div>
+</main>
+</div>
+</body>
+</html>

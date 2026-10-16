@@ -1,0 +1,319 @@
+// Modelo de dados do MVP do Mascate B2B.
+// Regras: dinheiro em centavos (Int); datas em UTC; nomes do domínio em português.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Empresas e usuários ─────────────
+
+enum PapelEmpresa {
+  comprador
+  vendedor
+}
+
+enum StatusEmpresa {
+  pendente
+  aprovada
+  recusada
+}
+
+enum DisposicaoPagar {
+  sim
+  nao
+  talvez
+}
+
+/// Comprador ou vendedor, sempre identificado por CNPJ.
+/// Vendedores são cadastrados pelo admin e não têm usuário no MVP.
+model Empresa {
+  id              String           @id @default(cuid())
+  cnpj            String           @unique
+  razaoSocial     String
+  nomeFantasia    String?
+  cnae            String?
+  cnaeDescricao   String?
+  cidade          String
+  uf              String           @db.Char(2)
+  porte           String?
+  papel           PapelEmpresa
+  status          StatusEmpresa    @default(pendente)
+  /// Contato principal (para vendedor é quem recebe o lead pelo WhatsApp).
+  contatoNome     String?
+  contatoEmail    String?
+  whatsapp        String?
+  /// Só vendedor: pagaria o preço da faixa? Preenchido pelo admin.
+  disposicaoPagar DisposicaoPagar?
+  notasAdmin      String?
+  aprovadaEm      DateTime?
+  criadaEm        DateTime         @default(now())
+  atualizadaEm    DateTime         @updatedAt
+
+  usuarios      Usuario[]
+  lotes         Lote[]
+  interesses    Interesse[]
+  subcategorias CompradorSubcategoria[]
+
+  @@index([papel, status])
+}
+
+enum PapelUsuario {
+  comprador
+  admin
+}
+
+model Usuario {
+  id          String       @id @default(cuid())
+  empresaId   String?
+  empresa     Empresa?     @relation(fields: [empresaId], references: [id])
+  nome        String
+  email       String       @unique
+  whatsapp    String?
+  papel       PapelUsuario @default(comprador)
+  aceitouTermosEm DateTime?
+  ultimoLogin DateTime?
+  criadoEm    DateTime     @default(now())
+
+  sessoes    Sessao[]
+  interesses Interesse[]
+  presencas  PresencaSala[]
+}
+
+/// Código de 6 dígitos do login. Só o hash é guardado.
+model CodigoLogin {
+  id         String    @id @default(cuid())
+  email      String
+  codigoHash String
+  expiraEm   DateTime
+  tentativas Int       @default(0)
+  usadoEm    DateTime?
+  criadoEm   DateTime  @default(now())
+
+  @@index([email, criadoEm])
+}
+
+/// Sessão de 30 dias em cookie httpOnly. Só o hash do token é guardado.
+model Sessao {
+  id        String   @id @default(cuid())
+  usuarioId String
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiraEm  DateTime
+  criadaEm  DateTime @default(now())
+}
+
+// ───────────── Catálogo ─────────────
+
+/// Cada pregão pertence a uma única categoria.
+model Categoria {
+  id    String  @id @default(cuid())
+  slug  String  @unique
+  nome  String
+  ativa Boolean @default(false)
+
+  subcategorias Subcategoria[]
+  pregoes       Pregao[]
+}
+
+model Subcategoria {
+  id          String    @id @default(cuid())
+  categoriaId String
+  categoria   Categoria @relation(fields: [categoriaId], references: [id])
+  slug        String    @unique
+  nome        String
+
+  lotes       Lote[]
+  compradores CompradorSubcategoria[]
+}
+
+/// Subcategorias que o comprador segue.
+model CompradorSubcategoria {
+  empresaId      String
+  empresa        Empresa      @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  subcategoriaId String
+  subcategoria   Subcategoria @relation(fields: [subcategoriaId], references: [id])
+
+  @@id([empresaId, subcategoriaId])
+}
+
+enum Frete {
+  CIF
+  FOB
+  a_combinar
+}
+
+enum Conservacao {
+  seco
+  refrigerado
+  congelado
+}
+
+enum StatusLote {
+  rascunho
+  aprovado
+  arquivado
+}
+
+/// Lote cadastrado pelo admin a partir do que o vendedor mandou no WhatsApp.
+/// Valor total = precoUnitarioCentavos × quantidadeTotal (calculado, não guardado).
+model Lote {
+  id                    String       @id @default(cuid())
+  vendedorId            String
+  vendedor              Empresa      @relation(fields: [vendedorId], references: [id])
+  subcategoriaId        String
+  subcategoria          Subcategoria @relation(fields: [subcategoriaId], references: [id])
+  /// Não pode identificar o vendedor.
+  nome                  String
+  descricao             String
+  precoUnitarioCentavos Int
+  unidade               String
+  quantidadeTotal       Int
+  quantidadeMinima      Int
+  formasPagamento       String[]
+  frete                 Frete
+  cidadeOrigem          String
+  ufOrigem              String       @db.Char(2)
+  disponibilidade       String
+  /// Campos que dependem da categoria (alimentos: validade, conservação, registro).
+  validade              DateTime?
+  conservacao           Conservacao?
+  registroSanitario     String?
+  marca                 String?
+  status                StatusLote   @default(rascunho)
+  criadoEm              DateTime     @default(now())
+  atualizadoEm          DateTime     @updatedAt
+
+  fotos      LoteFoto[]
+  slots      Slot[]
+  interesses Interesse[]
+
+  @@index([vendedorId])
+  @@index([status, subcategoriaId])
+}
+
+model LoteFoto {
+  id     String @id @default(cuid())
+  loteId String
+  lote   Lote   @relation(fields: [loteId], references: [id], onDelete: Cascade)
+  url    String
+  ordem  Int
+
+  @@unique([loteId, ordem])
+}
+
+// ───────────── Pregão ─────────────
+
+enum StatusPregao {
+  rascunho
+  publicado
+  ao_vivo
+  repescagem
+  encerrado
+}
+
+/// Criado, montado e publicado manualmente pelo admin.
+model Pregao {
+  id                        String       @id @default(cuid())
+  categoriaId               String
+  categoria                 Categoria    @relation(fields: [categoriaId], references: [id])
+  titulo                    String?
+  inicio                    DateTime
+  status                    StatusPregao @default(rascunho)
+  duracaoLoteSegundos       Int          @default(300)
+  duracaoRepescagemSegundos Int          @default(120)
+  maxLotesRepescagem        Int          @default(10)
+  publicadoEm               DateTime?
+  encerradoEm               DateTime?
+  criadoEm                  DateTime     @default(now())
+
+  slots      Slot[]
+  interesses Interesse[]
+  presencas  PresencaSala[]
+
+  @@index([status, inicio])
+}
+
+enum FaseSlot {
+  principal
+  repescagem
+}
+
+/// Linha do tempo do pregão: o lote no palco é o slot cujo [inicio, fim) contém a hora atual.
+model Slot {
+  id       String   @id @default(cuid())
+  pregaoId String
+  pregao   Pregao   @relation(fields: [pregaoId], references: [id], onDelete: Cascade)
+  loteId   String
+  lote     Lote     @relation(fields: [loteId], references: [id])
+  fase     FaseSlot
+  ordem    Int
+  inicio   DateTime
+  fim      DateTime
+
+  interesses Interesse[]
+
+  @@unique([pregaoId, fase, ordem])
+  @@index([pregaoId, inicio])
+}
+
+// ───────────── Interesses (leads) ─────────────
+
+enum StatusInteresse {
+  aguardando
+  aceito
+  recusado
+}
+
+enum ResultadoVenda {
+  nao_sei
+  vendeu
+  nao_vendeu
+  sem_resposta
+}
+
+/// Cada interesse é um lead. Um por comprador por lote em cada pregão.
+model Interesse {
+  id                   String          @id @default(cuid())
+  pregaoId             String
+  pregao               Pregao          @relation(fields: [pregaoId], references: [id])
+  slotId               String
+  slot                 Slot            @relation(fields: [slotId], references: [id])
+  loteId               String
+  lote                 Lote            @relation(fields: [loteId], references: [id])
+  empresaId            String
+  empresa              Empresa         @relation(fields: [empresaId], references: [id])
+  usuarioId            String
+  usuario              Usuario         @relation(fields: [usuarioId], references: [id])
+  quantidade           Int?
+  observacao           String?
+  status               StatusInteresse @default(aguardando)
+  /// Preço que o lead teria pela faixa do lote (gratuito no MVP).
+  precoLeadCentavos    Int
+  vendedorAvisadoEm    DateTime?
+  decididoEm           DateTime?
+  contatoEnviadoEm     DateTime?
+  resultadoVenda       ResultadoVenda  @default(nao_sei)
+  criadoEm             DateTime        @default(now())
+
+  @@unique([pregaoId, loteId, empresaId])
+  @@index([status, criadoEm])
+}
+
+/// Entrada e saída do comprador na sala (métrica de presença).
+model PresencaSala {
+  id        String    @id @default(cuid())
+  pregaoId  String
+  pregao    Pregao    @relation(fields: [pregaoId], references: [id], onDelete: Cascade)
+  usuarioId String
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id])
+  entrouEm  DateTime  @default(now())
+  saiuEm    DateTime?
+
+  @@index([pregaoId, usuarioId])
+}

@@ -1,36 +1,32 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# dependências
+node_modules/
+.pnpm-store/
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.js
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# local env files
-.env*.local
-.env
-
-# vercel
-.vercel
-
-# typescript
+# builds
+dist/
+.next/
+out/
+build/
 *.tsbuildinfo
 next-env.d.ts
+
+# turbo
+.turbo/
+
+# ambiente (nunca versionar chaves)
+.env
+.env.*
+!.env.example
+
+# testes
+coverage/
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# sistema
+.DS_Store
+*.pem
+.vercel

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — métricas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 1440px. -->
+<div style="font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFFFFF; min-height: 1000px; display: flex; flex-wrap: wrap">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #111111; color: #FFFFFF; padding: 24px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px">
+<img src="assets/simbolo_claro.png" alt="Mascate" style="height: 22px; width: auto">
+<span style="font-size: 12px; font-weight: 800; color: #FFD400; letter-spacing: 0.08em">ADMIN</span>
+</div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px">
+<a href="AdminMetricas.html" style="background: #2A2A2A; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 10px">Métricas</a>
+<a href="AdminPregao.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px">Pregões</a>
+<a href="AdminInteresses.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between">Interesses <span style="background: #FF5A1F; color: #111111; font-size: 12px; padding: 2px 8px; border-radius: 999px">3</span></a>
+<a href="AdminLote.html" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px">Lotes</a>
+<a href="#empresas" style="color: #E5E5E5; text-decoration: none; padding: 12px; border-radius: 10px; display: flex; justify-content: space-between">Empresas <span style="background: #FFD400; color: #111111; font-size: 12px; padding: 2px 8px; border-radius: 999px">4</span></a>
+</nav>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px">
+<div><h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 34px">Métricas da validação</h1><p style="margin: 4px 0 0; color: #555555; font-size: 14px">Dados de exemplo no mockup</p></div>
+<div role="group" aria-label="Período" style="display: flex; background: #FFFFFF; border: 1px solid #111111; border-radius: 12px; padding: 4px">
+<button type="button" style="min-height: 40px; padding: 0 16px; border: none; border-radius: 9px; background: #111111; color: #FFFFFF; font: inherit; font-weight: 700; font-size: 14px">Esta semana</button>
+<button type="button" style="min-height: 40px; padding: 0 16px; border: none; border-radius: 9px; background: transparent; color: #111111; font: inherit; font-weight: 700; font-size: 14px">Todo o teste</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Compradores por pregão</span><span style="font-size: 34px; font-weight: 800">23</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 20 ou mais · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Retorno de compradores</span><span style="font-size: 34px; font-weight: 800">31%</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 40% ou mais · abaixo</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Lotes com interesse</span><span style="font-size: 34px; font-weight: 800">38%</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 30% ou mais · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Interesses por lote</span><span style="font-size: 34px; font-weight: 800">2,4</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 2 ou mais · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Recuperação na repescagem</span><span style="font-size: 34px; font-weight: 800">12%</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 10% ou mais · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Taxa de aceite</span><span style="font-size: 34px; font-weight: 800">75%</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 70% ou mais · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Tempo até o aceite</span><span style="font-size: 34px; font-weight: 800">5h10</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: menos de 4h · abaixo</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Leads que viraram venda</span><span style="font-size: 34px; font-weight: 800">2 de 14</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 1 em 10 · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Pagariam pelo lead</span><span style="font-size: 34px; font-weight: 800">2 de 3</span><span style="font-size: 13px; font-weight: 700; color: #111111">Meta: 60% ou mais · atingida</span></div>
+<div style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700; color: #555555">Compradores aprovados</span><span style="font-size: 34px; font-weight: 800">58</span><span style="font-size: 13px; font-weight: 700; color: #555555">4 aguardando aprovação</span></div>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #111111; border-radius: 14px; overflow: hidden">
+<h2 style="margin: 0; padding: 16px 20px; font-size: 18px; border-bottom: 1px solid #EEEEEE">Últimos pregões</h2>
+<div style="overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px">
+<thead><tr style="text-align: left; color: #555555">
+<th style="padding: 12px 20px; font-weight: 700">Pregão</th><th style="padding: 12px 20px; font-weight: 700">Compradores</th><th style="padding: 12px 20px; font-weight: 700">Lotes</th><th style="padding: 12px 20px; font-weight: 700">Com interesse</th><th style="padding: 12px 20px; font-weight: 700">Interesses</th><th style="padding: 12px 20px; font-weight: 700">Aceitos</th>
+</tr></thead>
+<tbody>
+<tr style="border-top: 1px solid #EEEEEE"><td style="padding: 12px 20px; font-weight: 700">Hoje, 08:00 · Alimentos e Bebidas</td><td style="padding: 12px 20px">27</td><td style="padding: 12px 20px">16</td><td style="padding: 12px 20px">7</td><td style="padding: 12px 20px">18</td><td style="padding: 12px 20px">11</td></tr>
+<tr style="border-top: 1px solid #EEEEEE"><td style="padding: 12px 20px; font-weight: 700">Ontem, 15:30 · Embalagens</td><td style="padding: 12px 20px">19</td><td style="padding: 12px 20px">14</td><td style="padding: 12px 20px">5</td><td style="padding: 12px 20px">11</td><td style="padding: 12px 20px">8</td></tr>
+<tr style="border-top: 1px solid #EEEEEE"><td style="padding: 12px 20px; font-weight: 700">Ontem, 10:00 · Alimentos e Bebidas</td><td style="padding: 12px 20px">22</td><td style="padding: 12px 20px">15</td><td style="padding: 12px 20px">5</td><td style="padding: 12px 20px">12</td><td style="padding: 12px 20px">9</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>

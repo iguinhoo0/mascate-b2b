@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro — contato e interesses (desktop)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 1440px. -->
+<div style="font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFFFFF; min-height: 900px; display: flex; flex-direction: column">
+
+<header style="border-bottom: 1px solid #111111">
+<div style="max-width: 1200px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="LandingDesktop.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #111111">
+<img src="assets/simbolo.png" alt="" style="height: 28px; width: auto">
+<span style="font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 26px">MASCATE <span style="background: #111111; color: #FFD400; padding: 0 6px">B2B</span></span>
+</a>
+<span style="font-size: 15px; color: #555555">Já tem cadastro? <a href="LoginDesktop.html" style="font-weight: 700">Entrar</a></span>
+</div>
+</header>
+
+<main style="flex: 1 1 auto; max-width: 1200px; width: 100%; margin: 0 auto; padding: 48px 32px; box-sizing: border-box; display: flex; justify-content: center">
+<form style="flex: 0 1 760px; min-width: 0; background: #FFFFFF; border: 1px solid #111111; border-radius: 20px; padding: 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="CadastroEmpresaDesktop.html" style="font-size: 14px; font-weight: 700; padding: 8px 0">← Voltar</a>
+<span style="font-size: 13px; font-weight: 800; color: #111111">PASSO 2 DE 2</span>
+<div style="flex: 1; height: 4px; border-radius: 2px; background: #FF5A1F" aria-hidden="true"></div>
+</div>
+<h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 32px">Quem vai participar dos pregões?</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="nome" style="font-size: 14px; font-weight: 700">Seu nome</label><input id="nome" type="text" placeholder="Nome e sobrenome" style="height: 48px; border-radius: 12px; border: 1px solid #111111; padding: 0 14px; font: inherit; font-size: 16px; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="email" style="font-size: 14px; font-weight: 700">E-mail</label><input id="email" type="email" placeholder="voce@empresa.com.br" style="height: 48px; border-radius: 12px; border: 1px solid #111111; padding: 0 14px; font: inherit; font-size: 16px; background: #FFFFFF"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><label for="whats" style="font-size: 14px; font-weight: 700">WhatsApp</label><input id="whats" type="tel" placeholder="(11) 90000-0000" style="height: 48px; border-radius: 12px; border: 1px solid #111111; padding: 0 14px; font: inherit; font-size: 16px; background: #FFFFFF"></div>
+</div>
+
+<fieldset style="border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 10px">O que você compra? Escolha quantas quiser. Itens dessas categorias aparecem em destaque.</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #111111; color: #FFD400; font-size: 15px; font-weight: 700"><input type="checkbox" checked style="accent-color: #FFFFFF; margin: 0">Alimentos e Bebidas</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #111111; color: #FFD400; font-size: 15px; font-weight: 700"><input type="checkbox" checked style="accent-color: #FFFFFF; margin: 0">Embalagens</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Higiene e Limpeza</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Matéria-prima e Química</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Têxtil e Vestuário</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #111111; color: #FFD400; font-size: 15px; font-weight: 700"><input type="checkbox" checked style="accent-color: #FFFFFF; margin: 0">Industrial e Manutenção</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Construção</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Eletroeletrônicos</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Autopeças</label>
+<label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; border: 1px solid #111111; font-size: 15px; font-weight: 600"><input type="checkbox" style="margin: 0">Utilidades Domésticas</label>
+</div>
+</fieldset>
+
+<label style="display: flex; gap: 10px; align-items: center; font-size: 14px; color: #333333"><input type="checkbox" style="flex: 0 0 auto; width: 18px; height: 18px; margin: 0"><span style="flex: 1 1 auto; min-width: 0">Li e aceito os <a href="#termos">termos de uso</a> e a <a href="#privacidade">política de privacidade</a>.</span></label>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<p style="margin: 0; font-size: 14px; color: #555555; flex: 1 1 300px">A gente confere e avisa pelo WhatsApp quando seu acesso estiver liberado. Enquanto isso, você já pode assistir aos pregões.</p>
+<button type="button" style="height: 56px; padding: 0 32px; border: none; border-radius: 12px; background: #111111; color: #FFD400; font: inherit; font-weight: 800; font-size: 17px">Enviar cadastro</button>
+</div>
+</form>
+</main>
+</div>
+</body>
+</html>

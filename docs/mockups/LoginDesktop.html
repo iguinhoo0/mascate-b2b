@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar com código (desktop)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Archivo:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#111111}a:hover{color:#FF5A1F}
+h1,h2{text-transform:uppercase}
+</style>
+</head>
+<body>
+<!-- Mockup estático de referência. Largura de referência: 1440px. -->
+<div style="font-family: Archivo, system-ui, sans-serif; color: #111111; background: #FFD400; min-height: 900px; display: flex; flex-direction: column">
+
+<header style="border-bottom: 1px solid #111111; background: #FFFFFF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<a href="LandingDesktop.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #111111">
+<img src="assets/simbolo.png" alt="" style="height: 28px; width: auto">
+<span style="font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 26px">MASCATE <span style="background: #111111; color: #FFD400; padding: 0 6px">B2B</span></span>
+</a>
+<span style="font-size: 15px; color: #555555">Ainda não tem cadastro? <a href="CadastroEmpresaDesktop.html" style="font-weight: 700">Cadastrar empresa</a></span>
+</div>
+</header>
+
+<main style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 48px 24px">
+<form style="width: 100%; max-width: 460px; background: #FFFFFF; border: 1px solid #111111; border-radius: 20px; padding: 40px; box-sizing: border-box; box-shadow: 0 18px 40px rgba(43, 38, 33, 0.10); display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Archivo Black', sans-serif; font-size: 32px">Digite o código</h1>
+<p style="margin: 0; color: #333333; font-size: 16px; line-height: 1.5">Mandamos um código de 6 dígitos para <strong style="color: #111111">voce@empresa.com.br</strong>. Ele vale por 10 minutos.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="codigo" style="font-size: 14px; font-weight: 700">Código</label>
+<input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="482 9" style="height: 68px; border-radius: 14px; border: 3px solid #111111; padding: 0 20px; font: inherit; font-size: 34px; font-weight: 800; letter-spacing: 0.45em; background: #FFFFFF; color: #111111">
+</div>
+<button type="button" style="height: 56px; border: none; border-radius: 12px; background: #111111; color: #FFD400; font: inherit; font-weight: 800; font-size: 17px">Entrar</button>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px">
+<span style="color: #555555; font-weight: 600">Reenviar código em 0:48</span>
+<a href="#trocar" style="font-weight: 700">Usar outro e-mail</a>
+</div>
+<div style="background: #FFFFFF; border-radius: 12px; padding: 14px; font-size: 13px; color: #333333; line-height: 1.5">Não chegou? Veja a caixa de spam. Sem senha para lembrar: você fica conectado por 30 dias neste computador.</div>
+</form>
+</main>
+</div>
+</body>
+</html>
