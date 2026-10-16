@@ -151,3 +151,38 @@ export function proximoMarco(slots: SlotMotor[], agora: Date): Date | null {
   const futuros = slots.flatMap((s) => [s.inicio.getTime(), s.fim.getTime()]).filter((x) => x > t);
   return futuros.length ? new Date(Math.min(...futuros)) : null;
 }
+
+// ───────────── Regra do interesse ─────────────
+
+export type MotivoRecusaInteresse =
+  | 'nao_aprovado'
+  | 'pregao_fora_do_ar'
+  | 'slot_de_outro_pregao'
+  | 'lote_fora_do_palco';
+
+export const MENSAGEM_RECUSA_INTERESSE: Record<MotivoRecusaInteresse, string> = {
+  nao_aprovado: 'Seu cadastro ainda está em análise. Você poderá demonstrar interesse assim que for aprovado.',
+  pregao_fora_do_ar: 'Este pregão não está ao vivo agora.',
+  slot_de_outro_pregao: 'Lote inválido para este pregão.',
+  lote_fora_do_palco: 'O tempo deste lote acabou. Fique de olho no próximo!',
+};
+
+/**
+ * Interesse só vale se o comprador está aprovado, o pregão está ao vivo (ou na
+ * repescagem) e o lote está no palco agora. A unicidade (um por comprador por
+ * lote por pregão) é garantida pelo banco.
+ */
+export function motivoRecusaInteresse(c: {
+  empresaStatus: 'pendente' | 'aprovada' | 'recusada' | null;
+  pregaoStatus: StatusPregao;
+  pregaoId: string;
+  slot: { pregaoId: string; inicio: Date; fim: Date } | null;
+  agora: Date;
+}): MotivoRecusaInteresse | null {
+  if (c.empresaStatus !== 'aprovada') return 'nao_aprovado';
+  if (c.pregaoStatus !== 'ao_vivo' && c.pregaoStatus !== 'repescagem') return 'pregao_fora_do_ar';
+  if (!c.slot || c.slot.pregaoId !== c.pregaoId) return 'slot_de_outro_pregao';
+  const t = c.agora.getTime();
+  if (t < c.slot.inicio.getTime() || t >= c.slot.fim.getTime()) return 'lote_fora_do_palco';
+  return null;
+}

@@ -64,3 +64,11 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
   até o máximo do pregão). Sem lotes para repescar, o pregão encerra direto.
 - Eventos Socket.io no namespace `/pregao` (sala `pregao:<id>`): `slot:changed` e `phase:changed`.
 - "Copiar lista para WhatsApp" monta o convite com os itens em ordem alfabética.
+
+## Área do comprador
+- Pregões, sala e meus interesses exigem login. Comprador pendente assiste à sala, mas o botão
+  "Tenho interesse" fica bloqueado (a API também recusa).
+- "Do seu interesse" = pregão de uma categoria que o comprador escolheu no cadastro.
+- A sala corrige o relógio pelo horário do servidor, atualiza pelo Socket.io e tem polling de 15 s
+  como reserva. Se o cronômetro zera e o aviso não chega, ela busca o estado de novo.
+- Presença na sala: um registro por comprador a cada 10 minutos (métrica de compradores presentes).

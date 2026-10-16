@@ -94,3 +94,28 @@ describe('motor do pregão', () => {
     expect(proximoMarco(principais, min(20))).toBeNull();
   });
 });
+
+import { motivoRecusaInteresse } from './pregao';
+
+describe('motivoRecusaInteresse', () => {
+  const agora = new Date('2026-11-03T11:02:00Z');
+  const slot = { pregaoId: 'p', inicio: new Date('2026-11-03T11:00:00Z'), fim: new Date('2026-11-03T11:05:00Z') };
+  const ok = { empresaStatus: 'aprovada' as const, pregaoStatus: 'ao_vivo' as const, pregaoId: 'p', slot, agora };
+
+  it('aceita comprador aprovado com o lote no palco', () => {
+    expect(motivoRecusaInteresse(ok)).toBeNull();
+    expect(motivoRecusaInteresse({ ...ok, pregaoStatus: 'repescagem' })).toBeNull();
+  });
+  it('recusa comprador pendente ou recusado', () => {
+    expect(motivoRecusaInteresse({ ...ok, empresaStatus: 'pendente' })).toBe('nao_aprovado');
+    expect(motivoRecusaInteresse({ ...ok, empresaStatus: 'recusada' })).toBe('nao_aprovado');
+  });
+  it('recusa fora do horário do lote', () => {
+    expect(motivoRecusaInteresse({ ...ok, agora: new Date('2026-11-03T11:05:00Z') })).toBe('lote_fora_do_palco');
+    expect(motivoRecusaInteresse({ ...ok, agora: new Date('2026-11-03T10:59:59Z') })).toBe('lote_fora_do_palco');
+  });
+  it('recusa pregão que não está ao vivo e slot de outro pregão', () => {
+    expect(motivoRecusaInteresse({ ...ok, pregaoStatus: 'encerrado' })).toBe('pregao_fora_do_ar');
+    expect(motivoRecusaInteresse({ ...ok, slot: { ...slot, pregaoId: 'outro' } })).toBe('slot_de_outro_pregao');
+  });
+});

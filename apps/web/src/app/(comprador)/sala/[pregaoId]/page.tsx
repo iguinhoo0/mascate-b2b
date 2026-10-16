@@ -1,5 +1,8 @@
-import { EmConstrucao } from '@/components/EmConstrucao';
+import { Sala } from './Sala';
 
-export default function Page() {
-  return <EmConstrucao titulo="Sala do pregão" mockup="SalaDesktop.html" />;
+export const metadata = { title: 'Sala do pregão · Mascate B2B' };
+
+export default async function Page({ params }: { params: Promise<{ pregaoId: string }> }) {
+  const { pregaoId } = await params;
+  return <Sala pregaoId={pregaoId} />;
 }

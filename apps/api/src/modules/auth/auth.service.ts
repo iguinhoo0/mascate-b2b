@@ -22,7 +22,12 @@ export type UsuarioDaSessao = {
   email: string;
   papel: 'comprador' | 'admin';
   empresaId: string | null;
-  empresa: { razaoSocial: string; status: 'pendente' | 'aprovada' | 'recusada' } | null;
+  empresa: {
+    razaoSocial: string;
+    nomeFantasia: string | null;
+    status: 'pendente' | 'aprovada' | 'recusada';
+    categorias: { categoriaId: string }[];
+  } | null;
 };
 
 @Injectable()
@@ -117,7 +122,9 @@ export class AuthService {
             email: true,
             papel: true,
             empresaId: true,
-            empresa: { select: { razaoSocial: true, status: true } },
+            empresa: {
+              select: { razaoSocial: true, nomeFantasia: true, status: true, categorias: { select: { categoriaId: true } } },
+            },
           },
         },
       },
@@ -131,6 +138,16 @@ export class AuthService {
   }
 
   static paraDto(u: UsuarioDaSessao): UsuarioSessaoDto {
-    return { nome: u.nome, email: u.email, papel: u.papel, empresa: u.empresa };
+    return {
+      nome: u.nome,
+      email: u.email,
+      papel: u.papel,
+      empresa: u.empresa && {
+        razaoSocial: u.empresa.razaoSocial,
+        nomeFantasia: u.empresa.nomeFantasia,
+        status: u.empresa.status,
+        categoriaIds: u.empresa.categorias.map((c) => c.categoriaId),
+      },
+    };
   }
 }

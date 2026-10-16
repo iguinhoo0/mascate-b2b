@@ -16,6 +16,7 @@ export class PregoesService {
         id: true,
         inicio: true,
         status: true,
+        categoriaId: true,
         categoria: { select: { nome: true } },
         slots: {
           where: { fase: 'principal' },
@@ -27,6 +28,7 @@ export class PregoesService {
 
     return pregoes.map((p) => ({
       id: p.id,
+      categoriaId: p.categoriaId,
       categoria: p.categoria.nome,
       inicio: p.inicio.toISOString(),
       status: p.status as PregaoResumoDto['status'],

@@ -12,6 +12,7 @@ export interface ItemListaPreviaDto {
 
 export interface PregaoResumoDto {
   id: string;
+  categoriaId: string;
   categoria: string;
   inicio: string; // ISO UTC
   status: 'publicado' | 'ao_vivo' | 'repescagem' | 'encerrado';
@@ -42,13 +43,35 @@ export interface LoteCompradorDto {
 
 export interface SalaEstadoDto {
   pregaoId: string;
-  fase: 'principal' | 'repescagem';
+  categoria: string;
+  inicio: string; // ISO UTC
+  status: 'publicado' | 'ao_vivo' | 'repescagem' | 'encerrado';
+  fase: 'principal' | 'repescagem' | null;
   slotId: string | null;
+  slotInicio: string | null; // ISO UTC
   slotFim: string | null; // ISO UTC
   agoraServidor: string; // ISO UTC, para o cliente corrigir o relógio
+  /** Posição do lote no palco dentro da fase (1 = primeiro) e total da fase. */
+  posicao: number;
+  totalFase: number;
   lotesRestantes: number;
   lote: LoteCompradorDto | null;
   jaDemonstrouInteresse: boolean;
+  /** Comprador aprovado pode demonstrar interesse; pendente só assiste. */
+  podeDemonstrarInteresse: boolean;
+}
+
+export interface MeuInteresseDto {
+  id: string;
+  lote: string;
+  categoria: string;
+  precoUnitarioCentavos: number;
+  unidade: string;
+  quantidade: number | null;
+  observacao: string | null;
+  pregaoInicio: string;
+  situacao: StatusInteresseComprador;
+  criadoEm: string;
 }
 
 export type StatusInteresseComprador = 'aguardando' | 'vendedor_vai_entrar_em_contato' | 'nao_seguiu';
@@ -80,7 +103,9 @@ export interface UsuarioSessaoDto {
   papel: 'comprador' | 'admin';
   empresa: {
     razaoSocial: string;
+    nomeFantasia: string | null;
     status: 'pendente' | 'aprovada' | 'recusada';
+    categoriaIds: string[];
   } | null;
 }
 

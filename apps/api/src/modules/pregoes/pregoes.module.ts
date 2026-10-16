@@ -5,10 +5,11 @@ import { MotorPregaoService } from './motor.service';
 import { PregaoGateway } from './pregao.gateway';
 import { PregoesController } from './pregoes.controller';
 import { PregoesService } from './pregoes.service';
+import { SalaService } from './sala.service';
 
 @Module({
   controllers: [PregoesController, AdminPregoesController],
-  providers: [PregoesService, AdminPregoesService, MotorPregaoService, PregaoGateway],
+  providers: [PregoesService, SalaService, AdminPregoesService, MotorPregaoService, PregaoGateway],
   exports: [PregoesService, PregaoGateway],
 })
 export class PregoesModule {}
