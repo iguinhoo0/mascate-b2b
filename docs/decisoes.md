@@ -33,3 +33,14 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - Prisma 7: generator `prisma-client` com driver adapter `@prisma/adapter-pg`.
   `DATABASE_URL` (com pooling) é usada pela aplicação; `DIRECT_URL` pelas migrations.
 - NestJS 11 (CommonJS) e Next.js 16.
+
+## Cadastro do comprador
+- No cadastro o comprador escolhe **categorias** ("O que você compra?"), não subcategorias
+  (tabela `CompradorCategoria`). Categorias ainda inativas também aparecem, para medir demanda.
+- Os dados da empresa (razão social, CNAE, cidade/UF) vêm sempre da BrasilAPI, consultada de
+  novo no envio; o formulário só manda CNPJ, porte e os dados do responsável.
+- Só CNPJ com situação ATIVA. A empresa nasce `pendente` e o código de login é enviado na hora:
+  o comprador já entra e assiste aos pregões, mas só demonstra interesse depois de aprovado.
+- Login: código de 6 dígitos, 10 min, até 5 tentativas por código, no máximo 1 envio por minuto
+  e 5 por hora por e-mail. A resposta é a mesma exista ou não o e-mail.
+- Sem `RESEND_API_KEY` em desenvolvimento, o código aparece no log da API.

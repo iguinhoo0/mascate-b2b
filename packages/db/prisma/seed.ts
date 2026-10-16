@@ -8,11 +8,11 @@ config({ path: path.resolve(__dirname, '../../../.env') });
 async function main() {
   const prisma = criarPrismaClient(process.env.DIRECT_URL ?? process.env.DATABASE_URL);
 
-  for (const cat of CATEGORIAS) {
+  for (const [ordem, cat] of CATEGORIAS.entries()) {
     const categoria = await prisma.categoria.upsert({
       where: { slug: cat.slug },
-      update: { nome: cat.nome },
-      create: { slug: cat.slug, nome: cat.nome, ativa: cat.ativa },
+      update: { nome: cat.nome, ordem },
+      create: { slug: cat.slug, nome: cat.nome, ativa: cat.ativa, ordem },
     });
     for (const sub of cat.subcategorias) {
       await prisma.subcategoria.upsert({

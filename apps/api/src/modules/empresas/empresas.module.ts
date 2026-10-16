@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
+import { EmpresasController } from './empresas.controller';
+import { EmpresasService } from './empresas.service';
 
-// TODO: ver docs/arquitetura.md (seção do módulo) antes de implementar.
-@Module({})
+// Próximos passos: aprovação de compradores e cadastro de vendedores pelo admin.
+@Module({
+  controllers: [EmpresasController],
+  providers: [EmpresasService],
+})
 export class EmpresasModule {}

@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+// Mensagens de validação padrão em português.
+z.config(z.locales.pt());
+
 const somenteDigitos = (v: string) => v.replace(/\D/g, '');
 
 export const cnpjSchema = z
@@ -12,7 +15,7 @@ export const whatsappSchema = z
   .transform(somenteDigitos)
   .refine((v) => v.length >= 10 && v.length <= 13, 'WhatsApp inválido');
 
-export const PORTES = ['1 a 9 funcionários', '10 a 49 funcionários', '50 a 99 funcionários', '100 ou mais'] as const;
+export const PORTES = ['Até 9 funcionários', '10 a 49 funcionários', '50 a 99 funcionários', '100 ou mais'] as const;
 
 /** Cadastro do comprador (passos 1 e 2 da tela de cadastro). */
 export const cadastroCompradorSchema = z.object({
@@ -21,7 +24,7 @@ export const cadastroCompradorSchema = z.object({
   nome: z.string().trim().min(2, 'Informe seu nome'),
   email: z.string().trim().toLowerCase().email('E-mail inválido'),
   whatsapp: whatsappSchema,
-  subcategoriaIds: z.array(z.string()).min(1, 'Escolha ao menos uma subcategoria'),
+  categoriaIds: z.array(z.string()).min(1, 'Escolha ao menos uma categoria'),
   aceiteTermos: z.literal(true, { message: 'É preciso aceitar os termos' }),
 });
 export type CadastroComprador = z.infer<typeof cadastroCompradorSchema>;

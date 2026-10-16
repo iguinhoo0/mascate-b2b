@@ -2,7 +2,9 @@
  * Catálogo inicial de categorias e subcategorias.
  * Cada pregão pertence a UMA categoria (nunca mistura categorias).
  * As subcategorias etiquetam o lote e servem de filtro de interesse do comprador.
- * O seed do banco usa esta lista; o admin pode ativar novas categorias depois.
+ * O seed do banco usa esta lista, na ordem em que aparece (campo `ordem`).
+ * Só categorias ativas recebem lotes e pregões; as inativas aparecem no cadastro
+ * do comprador para medir demanda. Subcategorias são criadas quando a categoria abrir.
  */
 export interface CategoriaSeed {
   slug: string;
@@ -32,23 +34,28 @@ export const CATEGORIAS: CategoriaSeed[] = [
     ],
   },
   {
-    slug: 'higiene-limpeza-e-cosmeticos',
-    nome: 'Higiene, Limpeza e Cosméticos',
-    ativa: false,
-    subcategorias: [
-      { slug: 'higiene-pessoal', nome: 'Higiene Pessoal' },
-      { slug: 'limpeza', nome: 'Limpeza' },
-      { slug: 'cosmeticos', nome: 'Cosméticos' },
-    ],
-  },
-  {
     slug: 'embalagens',
     nome: 'Embalagens',
     ativa: false,
-    subcategorias: [
-      { slug: 'embalagens-plasticas', nome: 'Plásticas' },
-      { slug: 'embalagens-papel', nome: 'Papel e Papelão' },
-    ],
+    subcategorias: [],
+  },
+  {
+    slug: 'higiene-e-limpeza',
+    nome: 'Higiene e Limpeza',
+    ativa: false,
+    subcategorias: [],
+  },
+  {
+    slug: 'materia-prima-e-quimica',
+    nome: 'Matéria-prima e Química',
+    ativa: false,
+    subcategorias: [],
+  },
+  {
+    slug: 'textil-e-vestuario',
+    nome: 'Têxtil e Vestuário',
+    ativa: false,
+    subcategorias: [],
   },
   {
     slug: 'industrial-e-manutencao',
@@ -59,5 +66,29 @@ export const CATEGORIAS: CategoriaSeed[] = [
       { slug: 'epi', nome: 'EPI' },
       { slug: 'ferramentas', nome: 'Ferramentas' },
     ],
+  },
+  {
+    slug: 'construcao',
+    nome: 'Construção',
+    ativa: false,
+    subcategorias: [],
+  },
+  {
+    slug: 'eletroeletronicos',
+    nome: 'Eletroeletrônicos',
+    ativa: false,
+    subcategorias: [],
+  },
+  {
+    slug: 'autopecas',
+    nome: 'Autopeças',
+    ativa: false,
+    subcategorias: [],
+  },
+  {
+    slug: 'utilidades-domesticas',
+    nome: 'Utilidades Domésticas',
+    ativa: false,
+    subcategorias: [],
   },
 ];
