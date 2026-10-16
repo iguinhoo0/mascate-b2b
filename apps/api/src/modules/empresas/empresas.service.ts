@@ -17,7 +17,7 @@ export class EmpresasService {
     private readonly auth: AuthService,
   ) {}
 
-  private async dadosReceita(cnpj: string): Promise<DadosCnpj> {
+  async dadosReceita(cnpj: string): Promise<DadosCnpj> {
     try {
       return await consultarCnpj(cnpj);
     } catch (e) {

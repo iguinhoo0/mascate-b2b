@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
+import { AdminEmpresasController } from './admin-empresas.controller';
+import { AdminEmpresasService } from './admin-empresas.service';
 import { EmpresasController } from './empresas.controller';
 import { EmpresasService } from './empresas.service';
 
-// Próximos passos: aprovação de compradores e cadastro de vendedores pelo admin.
 @Module({
-  controllers: [EmpresasController],
-  providers: [EmpresasService],
+  controllers: [EmpresasController, AdminEmpresasController],
+  providers: [EmpresasService, AdminEmpresasService],
+  exports: [EmpresasService],
 })
 export class EmpresasModule {}
