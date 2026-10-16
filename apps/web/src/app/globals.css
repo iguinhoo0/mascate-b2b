@@ -25,3 +25,19 @@ h2 {
   font-family: var(--font-display);
   text-transform: uppercase;
 }
+
+/* Landing: animações do estilo "Oferta relâmpago" */
+@keyframes rl-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes rl-band {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.rl-blink { animation: rl-blink 1s infinite; }
+.rl-band { animation: rl-band 22s linear infinite; }
+.rl-stripes { background: repeating-linear-gradient(-45deg, #111111 0 18px, #ffd400 18px 36px); }
+@media (prefers-reduced-motion: reduce) {
+  .rl-blink, .rl-band { animation: none; }
+}
