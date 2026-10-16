@@ -1,5 +1,7 @@
-import { EmConstrucao } from '@/components/EmConstrucao';
+import { Metricas } from './Metricas';
+
+export const metadata = { title: 'Métricas · Admin · Mascate B2B' };
 
 export default function Page() {
-  return <EmConstrucao titulo="Admin · métricas" mockup="AdminMetricas.html" semLogo />;
+  return <Metricas />;
 }

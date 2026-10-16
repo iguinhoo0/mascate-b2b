@@ -72,3 +72,11 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - A sala corrige o relógio pelo horário do servidor, atualiza pelo Socket.io e tem polling de 15 s
   como reserva. Se o cronômetro zera e o aviso não chega, ela busca o estado de novo.
 - Presença na sala: um registro por comprador a cada 10 minutos (métrica de compradores presentes).
+
+## Admin · interesses e métricas
+- Cada interesse tem prazo de 24h (só exibido; o admin decide manualmente). Aguardando aparece do mais antigo.
+- Botões geram a mensagem pronta no WhatsApp: aviso ao vendedor (só perfil anônimo + quantidade +
+  observação + preço da faixa), contato do comprador ao vendedor (depois do aceite) e aviso ao comprador.
+  Os cliques registram `vendedorAvisadoEm` e `contatoEnviadoEm`.
+- Métricas calculadas direto do banco, pelos pregões encerrados no período (semana ou todo o teste).
+  Vendedores ativos = vendedores com lote em pregão nos últimos 7 dias.

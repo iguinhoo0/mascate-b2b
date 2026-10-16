@@ -1,5 +1,7 @@
-import { EmConstrucao } from '@/components/EmConstrucao';
+import { InteressesAdmin } from './InteressesAdmin';
+
+export const metadata = { title: 'Interesses · Admin · Mascate B2B' };
 
 export default function Page() {
-  return <EmConstrucao titulo="Admin · interesses" mockup="AdminInteresses.html" semLogo />;
+  return <InteressesAdmin />;
 }
