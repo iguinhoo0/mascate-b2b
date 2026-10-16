@@ -44,3 +44,12 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - Login: código de 6 dígitos, 10 min, até 5 tentativas por código, no máximo 1 envio por minuto
   e 5 por hora por e-mail. A resposta é a mesma exista ou não o e-mail.
 - Sem `RESEND_API_KEY` em desenvolvimento, o código aparece no log da API.
+
+## Lotes
+- Todo lote tem **categoria** (obrigatória) e subcategoria opcional; o pregão usa a categoria.
+- Formas de pagamento em texto livre ("Pix ou boleto 28 dias"), separadas por " · ".
+- Validade informada como mês/ano e guardada como o 1º dia do mês (UTC).
+- Para aprovar: pelo menos 1 foto e checagem de anonimato (telefone, e-mail, site, rede social,
+  pedido de contato ou nome do vendedor no nome/descrição/marca). Se a checagem acusar algo,
+  o admin precisa confirmar que conferiu; a API exige essa confirmação.
+- Fotos no Cloudflare R2. Sem as variáveis do R2, em desenvolvimento, ficam em `apps/api/uploads`.

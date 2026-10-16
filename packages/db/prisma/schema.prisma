@@ -123,6 +123,7 @@ model Categoria {
   subcategorias Subcategoria[]
   pregoes       Pregao[]
   compradores   CompradorCategoria[]
+  lotes         Lote[]
 }
 
 /// Categorias que o comprador escolheu no cadastro ("O que você compra?").
@@ -180,8 +181,11 @@ model Lote {
   id                    String       @id @default(cuid())
   vendedorId            String
   vendedor              Empresa      @relation(fields: [vendedorId], references: [id])
-  subcategoriaId        String
-  subcategoria          Subcategoria @relation(fields: [subcategoriaId], references: [id])
+  /// O pregão é por categoria: o lote só entra em pregão da mesma categoria.
+  categoriaId           String
+  categoria             Categoria     @relation(fields: [categoriaId], references: [id])
+  subcategoriaId        String?
+  subcategoria          Subcategoria? @relation(fields: [subcategoriaId], references: [id])
   /// Não pode identificar o vendedor.
   nome                  String
   descricao             String
@@ -195,6 +199,7 @@ model Lote {
   ufOrigem              String       @db.Char(2)
   disponibilidade       String
   /// Campos que dependem da categoria (alimentos: validade, conservação, registro).
+  /// Validade guardada como o 1º dia do mês (o vendedor informa mês/ano).
   validade              DateTime?
   conservacao           Conservacao?
   registroSanitario     String?
@@ -208,6 +213,7 @@ model Lote {
   interesses Interesse[]
 
   @@index([vendedorId])
+  @@index([status, categoriaId])
   @@index([status, subcategoriaId])
 }
 

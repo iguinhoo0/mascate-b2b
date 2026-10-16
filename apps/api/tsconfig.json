@@ -9,7 +9,7 @@
     "emitDecoratorMetadata": true,
     "strictPropertyInitialization": false,
     "declaration": false,
-    "types": ["node"]
+    "types": ["node", "multer"]
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"]

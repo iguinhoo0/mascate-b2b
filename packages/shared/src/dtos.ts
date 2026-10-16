@@ -7,7 +7,7 @@
 /** Item da lista prévia do pregão: só nome e subcategoria, em ordem alfabética. */
 export interface ItemListaPreviaDto {
   nome: string;
-  subcategoria: string;
+  subcategoria: string | null;
 }
 
 export interface PregaoResumoDto {
@@ -21,7 +21,8 @@ export interface PregaoResumoDto {
 /** Lote no palco, como o comprador vê. */
 export interface LoteCompradorDto {
   nome: string;
-  subcategoria: string;
+  categoria: string;
+  subcategoria: string | null;
   descricao: string;
   fotos: string[];
   precoUnitarioCentavos: number;
