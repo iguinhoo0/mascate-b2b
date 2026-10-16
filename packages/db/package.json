@@ -14,9 +14,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "prisma validate",
     "migrate": "prisma migrate dev",
-    "deploy": "prisma migrate deploy",
     "seed": "prisma db seed",
-    "studio": "prisma studio"
+    "studio": "prisma studio",
+    "migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@mascate/shared": "workspace:*",

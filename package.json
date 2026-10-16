@@ -11,11 +11,11 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "db:generate": "pnpm --filter @mascate/db generate",
-    "db:migrate": "pnpm --filter @mascate/db migrate",
-    "db:deploy": "pnpm --filter @mascate/db deploy",
-    "db:seed": "pnpm --filter @mascate/db seed",
-    "db:studio": "pnpm --filter @mascate/db studio"
+    "db:generate": "pnpm --filter @mascate/db run generate",
+    "db:migrate": "pnpm --filter @mascate/db run migrate",
+    "db:deploy": "pnpm --filter @mascate/db run migrate:deploy",
+    "db:seed": "pnpm --filter @mascate/db run seed",
+    "db:studio": "pnpm --filter @mascate/db run studio"
   },
   "devDependencies": {
     "turbo": "^2.11.8"
