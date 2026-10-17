@@ -51,6 +51,14 @@ model Empresa {
   /// Só vendedor: pagaria o preço da faixa? Preenchido pelo admin.
   disposicaoPagar DisposicaoPagar?
   notasAdmin      String?
+  /// De onde veio o cadastro (?origem= do link), ex.: receita-beleza-onda1, convite-<código>.
+  origem          String?
+  /// Código do link de convite deste comprador (gerado na primeira vez que ele abre o convite).
+  codigoConvite   String?          @unique
+  /// Comprador que indicou esta empresa pelo link de convite.
+  indicadoPorId   String?
+  indicadoPor     Empresa?         @relation("Indicacoes", fields: [indicadoPorId], references: [id], onDelete: SetNull)
+  indicados       Empresa[]        @relation("Indicacoes")
   aprovadaEm      DateTime?
   criadaEm        DateTime         @default(now())
   atualizadaEm    DateTime         @updatedAt
@@ -124,6 +132,22 @@ model Categoria {
   pregoes       Pregao[]
   compradores   CompradorCategoria[]
   lotes         Lote[]
+  avisos        AvisoCategoria[]
+}
+
+/// "Avise-me desta categoria": quem chegou fora de hora e quer saber do próximo pregão.
+/// Não é cadastro: não passa pela Receita nem dá acesso. Apagado depois de 1 ano.
+model AvisoCategoria {
+  id          String    @id @default(cuid())
+  categoriaId String
+  categoria   Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  cnpj        String
+  nome        String?
+  whatsapp    String
+  origem      String?
+  criadoEm    DateTime  @default(now())
+
+  @@unique([cnpj, categoriaId])
 }
 
 /// Categorias que o comprador escolheu no cadastro ("O que você compra?").

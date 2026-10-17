@@ -14,6 +14,7 @@ import { LotesModule } from './modules/lotes/lotes.module';
 import { PregoesModule } from './modules/pregoes/pregoes.module';
 import { InteressesModule } from './modules/interesses/interesses.module';
 import { MetricasModule } from './modules/metricas/metricas.module';
+import { AvisosModule } from './modules/avisos/avisos.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { MetricasModule } from './modules/metricas/metricas.module';
     PregoesModule,
     InteressesModule,
     MetricasModule,
+    AvisosModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: LimiteGuard }],

@@ -15,12 +15,14 @@ export default function Page() {
       <ul>
         <li>Da empresa: CNPJ e dados públicos da Receita (razão social, atividade, cidade), porte e categorias de interesse.</li>
         <li>Da pessoa responsável: nome, e-mail e WhatsApp.</li>
-        <li>De uso: entradas na sala do pregão, interesses demonstrados, quantidade e observação que você escrever.</li>
+        <li>De uso: entradas na sala do pregão, interesses demonstrados, quantidade e observação que você escrever, e o link pelo qual você chegou ao cadastro (por exemplo, um convite).</li>
+        <li>No &quot;Avise-me&quot;: CNPJ, WhatsApp, nome (se informado) e a categoria escolhida.</li>
       </ul>
       <h2>Para que usamos</h2>
       <ul>
         <li>Validar que a empresa existe e está ativa (consulta pública de CNPJ).</li>
         <li>Enviar o código de acesso por e-mail e avisar sobre seu cadastro pelo WhatsApp.</li>
+        <li>Quem pediu &quot;Avise-me&quot;: chamar pelo WhatsApp quando houver pregão da categoria escolhida.</li>
         <li>Repassar ao vendedor de um lote os seus dados de contato quando você demonstra interesse e ele aceita. Antes do aceite, o vendedor vê só um perfil sem identificação (segmento, porte e cidade).</li>
         <li>Medir o funcionamento da plataforma (presença nos pregões, interesses, aceites).</li>
       </ul>
@@ -33,7 +35,7 @@ export default function Page() {
       </ul>
       <h2>Por quanto tempo</h2>
       <ul>
-        <li>Enquanto sua conta existir. Registros de entrada na sala são apagados depois de cerca de um ano; códigos de acesso, em até dois dias.</li>
+        <li>Enquanto sua conta existir. Registros de entrada na sala são apagados depois de cerca de um ano; códigos de acesso, em até dois dias. Pedidos de &quot;Avise-me&quot; são apagados depois de um ano, ou antes, se você pedir.</li>
       </ul>
       <h2>Seus direitos</h2>
       <ul>

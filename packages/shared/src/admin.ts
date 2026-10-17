@@ -47,6 +47,8 @@ export interface EmpresaAdminDto {
   aprovadaEm: string | null;
   ultimoLogin: string | null;
   lotes: number;
+  origem: string | null;
+  indicadoPor: string | null;
 }
 
 export interface ContagemAdminDto {
@@ -57,8 +59,8 @@ export interface ContagemAdminDto {
 // ───────────── Formatação comum ─────────────
 
 export function formatarCnpj(cnpj: string): string {
-  const d = cnpj.replace(/\D/g, '');
-  return d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : cnpj;
+  const c = cnpj.toUpperCase().replace(/[^0-9A-Z]/g, '');
+  return c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : cnpj;
 }
 
 export function formatarTelefone(tel: string): string {

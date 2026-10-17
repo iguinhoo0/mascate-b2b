@@ -1,7 +1,11 @@
 import { Controller, Get, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
 import type { UsuarioDaSessao } from '../auth/auth.service';
 import { SessaoGuard, UsuarioAtual } from '../auth/sessao.guard';
+import { z } from 'zod';
+import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { PregoesService } from './pregoes.service';
+
+const idSchema = z.string().regex(/^[a-z0-9]{10,40}$/, 'Pregão não encontrado');
 import { SalaService } from './sala.service';
 
 @Controller('pregoes')
@@ -15,6 +19,12 @@ export class PregoesController {
   @Get('proximos')
   proximos() {
     return this.pregoes.proximos();
+  }
+
+  /** Público: página do pregão para divulgação (/p/<id>). */
+  @Get(':id/publico')
+  publico(@Param('id', new ZodValidationPipe(idSchema)) id: string) {
+    return this.pregoes.publico(id);
   }
 
   /** Estado da sala (lote no palco, cronômetro). Exige login; pendente também assiste. */

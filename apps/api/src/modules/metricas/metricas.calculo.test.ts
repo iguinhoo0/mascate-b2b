@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularMetricas, type DadosMetricas } from './metricas.calculo';
+import { calcularMetricas, calcularOrigens, type DadosMetricas } from './metricas.calculo';
 
 const h = (x: number) => new Date(Date.UTC(2026, 10, 3, x));
 
@@ -52,5 +52,22 @@ describe('calcularMetricas', () => {
   it('sem dados não inventa número', () => {
     const vazio = calcularMetricas({ pregoes: [], presencasSemana: new Map(), interesses: [], vendedores: [], compradores: { aprovados: 0, pendentes: 0 }, vendedoresAtivosSemana: 0 });
     expect(vazio.metricas.find((x) => x.chave === 'aceite')?.situacao).toBe('sem_dados');
+  });
+});
+
+describe('calcularOrigens', () => {
+  it('agrupa por origem, junta convites e conta o funil', () => {
+    const r = calcularOrigens([
+      { origem: null, status: 'aprovada', presencas: 1, interesses: 0 },
+      { origem: 'receita-beleza', status: 'aprovada', presencas: 2, interesses: 3 },
+      { origem: 'receita-beleza', status: 'pendente', presencas: 0, interesses: 0 },
+      { origem: 'convite-abc', status: 'aprovada', presencas: 0, interesses: 0 },
+      { origem: 'convite-xyz', status: 'recusada', presencas: 0, interesses: 0 },
+    ]);
+    expect(r).toEqual([
+      { origem: 'convite', cadastros: 2, aprovados: 1, presentes: 0, interesses: 0 },
+      { origem: 'receita-beleza', cadastros: 2, aprovados: 1, presentes: 1, interesses: 1 },
+      { origem: 'direto', cadastros: 1, aprovados: 1, presentes: 1, interesses: 0 },
+    ]);
   });
 });

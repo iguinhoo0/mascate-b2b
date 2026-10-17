@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { AviseMe } from '@/components/AviseMe';
 import { Contagem } from '@/components/Contagem';
 import { Wordmark } from '@/components/Wordmark';
 import { WHATSAPP_MASCATE, buscarCategorias, buscarProximosPregoes } from '@/lib/api';
@@ -117,8 +118,9 @@ export default async function Home() {
               <>
                 <span className="text-sm font-extrabold text-amarelo">PRÓXIMO PREGÃO</span>
                 <p className="font-display text-3xl">EM BREVE</p>
-                <p className="text-[#CCC]">Cadastre sua empresa e avisamos pelo WhatsApp quando o próximo pregão for marcado.</p>
+                <p className="text-[#CCC]">Cadastre sua empresa ou deixe seu WhatsApp e avisamos quando o próximo pregão da sua categoria for marcado.</p>
                 <Link href="/cadastro" className="rounded-xl bg-amarelo py-3.5 text-center font-extrabold text-preto no-underline">CADASTRAR EMPRESA</Link>
+                <a href="#avise-me" className="text-center font-bold text-amarelo">Só quero ser avisado →</a>
               </>
             )}
           </div>
@@ -217,6 +219,9 @@ export default async function Home() {
             {categorias.map((c) => (
               <span key={c.id} className={`rounded-[10px] border-2 border-preto px-4 py-2.5 font-bold ${c.ativa ? 'bg-amarelo' : 'bg-white'}`}>{c.nome}</span>
             ))}
+          </div>
+          <div id="avise-me" className="mt-4 max-w-[720px] scroll-mt-6">
+            <AviseMe categorias={categorias.map((c) => ({ id: c.id, nome: c.nome }))} />
           </div>
         </section>
       )}

@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { PORTES, type CategoriaDto, type CnpjConsultaDto } from '@mascate/shared';
 import { AvisoErro, Campo, Check } from '@/components/Campo';
-import { ErroApi, chamarApi, mascaraCnpj, mascaraTelefone, soDigitos } from '@/lib/cliente';
+import { ErroApi, chamarApi, limparCnpjDigitado, mascaraCnpj, mascaraTelefone, soDigitos } from '@/lib/cliente';
+import { lerOrigem } from '@/lib/origem';
 
 type Erros = Record<string, string | undefined>;
 
@@ -50,7 +51,7 @@ export function CadastroForm() {
   }, []);
 
   async function consultar(valor: string) {
-    const digitos = soDigitos(valor);
+    const digitos = limparCnpjDigitado(valor);
     setEmpresa(null);
     setErroGeral(null);
     if (digitos.length !== 14) return;
@@ -84,7 +85,7 @@ export function CadastroForm() {
     setErroGeral(null);
     try {
       const r = await chamarApi<{ email: string }>('/empresas/cadastro', {
-        body: { cnpj, porte, nome, email, whatsapp, categoriaIds: escolhidas, aceiteTermos: true },
+        body: { cnpj, porte, nome, email, whatsapp, categoriaIds: escolhidas, aceiteTermos: true, ...lerOrigem() },
       });
       router.push(`/login?email=${encodeURIComponent(r.email)}&novo=1`);
     } catch (e) {
@@ -124,7 +125,7 @@ export function CadastroForm() {
           id="cnpj"
           rotulo="CNPJ"
           destaque
-          inputMode="numeric"
+          autoCapitalize="characters"
           autoComplete="off"
           placeholder="00.000.000/0000-00"
           value={cnpj}
@@ -132,7 +133,7 @@ export function CadastroForm() {
           onChange={(e) => {
             const v = mascaraCnpj(e.target.value);
             setCnpj(v);
-            if (soDigitos(v).length === 14) void consultar(v);
+            if (limparCnpjDigitado(v).length === 14) void consultar(v);
             else setEmpresa(null);
           }}
         />

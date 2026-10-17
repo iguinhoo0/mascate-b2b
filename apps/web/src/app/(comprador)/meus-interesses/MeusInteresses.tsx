@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { formatarCentavos, type MeuInteresseDto, type PregaoResumoDto } from '@mascate/shared';
+import { formatarCentavos, type ConviteDto, type MeuInteresseDto, type PregaoResumoDto } from '@mascate/shared';
 import { chamarApi } from '@/lib/cliente';
 import { dia, hora } from '@/lib/tempo';
 
@@ -13,6 +13,49 @@ const situacao: Record<MeuInteresseDto['situacao'], { rotulo: string; cor: strin
   aguardando: { rotulo: 'Aguardando vendedor', cor: 'bg-amarelo text-preto' },
   nao_seguiu: { rotulo: 'Não seguiu', cor: 'bg-cinza-claro text-cinza' },
 };
+
+/** Comprador aprovado convida outro comprador; o cadastro de quem entrar fica ligado a ele. */
+function CartaoConvite() {
+  const [convite, setConvite] = useState<ConviteDto | null>(null);
+  const [copiado, setCopiado] = useState(false);
+
+  useEffect(() => {
+    chamarApi<{ convite: ConviteDto | null }>('/comprador/convite').then((r) => setConvite(r.convite)).catch(() => undefined);
+  }, []);
+  if (!convite) return null;
+
+  const texto = `Estou usando o Mascate B2B: pregões ao vivo de lotes de estoque, com preço e condições na tela e contato direto com o vendedor. Cadastro gratuito para empresas com CNPJ: ${convite.link}`;
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(convite!.link);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2500);
+    } catch {
+      // Sem permissão de área de transferência: o link continua visível para copiar à mão.
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-[14px] border-[3px] border-preto p-5 shadow-[6px_6px_0_#FFD400]">
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-extrabold text-laranja-escuro">CONVIDE OUTRO COMPRADOR</span>
+        <p>Conhece lojista ou distribuidor que compraria nesses pregões? Mande seu link. Quanto mais compradores, mais lotes os vendedores trazem.</p>
+      </div>
+      <code className="break-all rounded-lg bg-cinza-claro px-3 py-2 text-sm">{convite.link}</code>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => void copiar()} className="min-h-11 rounded-[10px] bg-preto px-4 text-sm font-bold text-amarelo">
+          {copiado ? 'Link copiado!' : 'Copiar link'}
+        </button>
+        <a href={`https://wa.me/?text=${encodeURIComponent(texto)}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-[10px] border-2 border-preto bg-amarelo px-4 text-sm font-bold no-underline">
+          Enviar pelo WhatsApp
+        </a>
+        {convite.indicados > 0 && (
+          <span className="text-sm font-bold">{convite.indicados} {convite.indicados === 1 ? 'empresa entrou' : 'empresas entraram'} pelo seu link</span>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export function MeusInteresses() {
   const [lista, setLista] = useState<MeuInteresseDto[] | null>(null);
@@ -94,6 +137,7 @@ export function MeusInteresses() {
           <Link href="/pregoes" className="rounded-[10px] bg-preto px-4 py-2.5 text-sm font-bold text-amarelo no-underline">Ver itens</Link>
         </div>
       )}
+      <CartaoConvite />
       <section className="mt-6 flex flex-col gap-2 border-t border-cinza-claro pt-6 text-sm">
         {!confirmarExclusao ? (
           <button type="button" onClick={() => setConfirmarExclusao(true)} className="self-start text-cinza underline">

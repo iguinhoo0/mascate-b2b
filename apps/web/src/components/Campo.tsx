@@ -29,7 +29,7 @@ export function Campo({ rotulo, erro, destaque, id, className, ...resto }: Props
 
 export function AvisoErro({ children }: { children: React.ReactNode }) {
   return (
-    <div role="alert" className="rounded-xl border-2 border-laranja-escuro bg-[#FFF1EB] px-4 py-3 text-sm font-semibold">
+    <div role="alert" className="rounded-xl border-2 border-laranja-escuro bg-[#FFF1EB] px-4 py-3 text-sm font-semibold text-preto">
       {children}
     </div>
   );

@@ -88,6 +88,42 @@ export function Metricas() {
               </div>
             )}
           </section>
+          <section className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-xl">De onde vêm os compradores</h2>
+              <p className="text-sm text-cinza">
+                Cadastros {periodo === 'semana' ? 'dos últimos 7 dias' : 'desde o início'} por origem do link (?origem=). Presentes e com interesse contam empresas, em qualquer pregão.
+              </p>
+            </div>
+            {dados.origens.length === 0 ? (
+              <p className="text-cinza">Nenhum cadastro no período.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-[14px] border-[3px] border-preto">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead>
+                    <tr className="bg-preto text-xs font-extrabold tracking-[0.04em] text-white">
+                      <th className="px-4 py-3">ORIGEM</th>
+                      <th className="px-4 py-3">CADASTROS</th>
+                      <th className="px-4 py-3">APROVADOS</th>
+                      <th className="px-4 py-3">FORAM A UM PREGÃO</th>
+                      <th className="px-4 py-3">DERAM INTERESSE</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {dados.origens.map((o) => (
+                      <tr key={o.origem} className="border-b border-cinza-claro last:border-0">
+                        <td className="px-4 py-3 font-bold">{o.origem}</td>
+                        <td className="px-4 py-3">{o.cadastros}</td>
+                        <td className="px-4 py-3">{o.aprovados}</td>
+                        <td className="px-4 py-3">{o.presentes}{o.aprovados ? <span className="text-cinza"> · {Math.round((o.presentes / o.aprovados) * 100)}%</span> : null}</td>
+                        <td className="px-4 py-3">{o.interesses}{o.aprovados ? <span className="text-cinza"> · {Math.round((o.interesses / o.aprovados) * 100)}%</span> : null}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         </>
       )}
     </>

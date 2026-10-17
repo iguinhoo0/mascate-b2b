@@ -163,13 +163,26 @@ export function MontarPregao({ pregao }: { pregao?: PregaoAdminDto }) {
     router.push('/admin/pregoes');
   }
 
+  /** Página pública do pregão; só existe depois de publicado. `origem` mede de onde veio cada cadastro. */
+  function linkPublico(origem: string) {
+    return atual && status !== 'rascunho' ? `${window.location.origin}/p/${atual.id}?origem=${origem}` : null;
+  }
+
+  async function copiarLinkPublico() {
+    const link = linkPublico('link-pregao');
+    if (!link) return;
+    await navigator.clipboard.writeText(link);
+    setAviso('Link da página pública copiado. Troque o ?origem= para cada canal (ex.: grupo-beleza-sp).');
+  }
+
   async function copiarLista() {
     const categoria = categorias.find((c) => c.id === categoriaId)?.nome ?? '';
     const quando = inicioData
       ? new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(inicioData)
       : '';
     const itens = [...ordem].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map((l) => `• ${l.nome}${l.subcategoria ? ` (${l.subcategoria})` : ''}`);
-    const texto = `*Pregão de ${categoria}* · ${quando}\n${ordem.length} lotes ao vivo, com preço e condições no palco:\n\n${itens.join('\n')}\n\nEntre na sala: ${window.location.origin}/pregoes`;
+    const link = linkPublico('whatsapp-lista');
+    const texto = `*Pregão de ${categoria}* · ${quando}\n${ordem.length} lotes ao vivo, com preço e condições no palco:\n\n${itens.join('\n')}\n\n${link ? `Veja e participe: ${link}` : `Entre na sala: ${window.location.origin}/pregoes`}`;
     await navigator.clipboard.writeText(texto);
     setAviso('Lista copiada. Cole no WhatsApp.');
   }
@@ -187,6 +200,16 @@ export function MontarPregao({ pregao }: { pregao?: PregaoAdminDto }) {
           <button type="button" onClick={() => void copiarLista()} disabled={!ordem.length} className={`${botao} bg-white`}>
             Copiar lista para WhatsApp
           </button>
+          {atual && status !== 'rascunho' && (
+            <>
+              <button type="button" onClick={() => void copiarLinkPublico()} className={`${botao} bg-white`}>
+                Copiar link público
+              </button>
+              <a href={`/p/${atual.id}`} target="_blank" rel="noreferrer" className={`${botao} inline-flex items-center bg-white no-underline`}>
+                Ver página pública
+              </a>
+            </>
+          )}
           {!travado && (
             <button type="button" onClick={() => void salvar()} disabled={salvando || !categoriaId} className={`${botao} bg-white`}>
               {status === 'publicado' ? 'Salvar alterações' : 'Salvar rascunho'}

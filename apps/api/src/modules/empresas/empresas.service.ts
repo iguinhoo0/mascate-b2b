@@ -87,8 +87,16 @@ export class EmpresasService {
       return { email: dados.email };
     }
 
+    // Convite de outro comprador: só vale se o código existe; a origem vira convite-<código>.
+    const indicador = dados.convite
+      ? await db.empresa.findUnique({ where: { codigoConvite: dados.convite.toUpperCase() }, select: { id: true } })
+      : null;
+    const origem = indicador ? `convite-${dados.convite!.toLowerCase()}` : (dados.origem ?? null);
+
     await db.empresa.create({
       data: {
+        origem,
+        indicadoPorId: indicador?.id ?? null,
         cnpj: receita.cnpj,
         razaoSocial: receita.razaoSocial,
         nomeFantasia: receita.nomeFantasia,

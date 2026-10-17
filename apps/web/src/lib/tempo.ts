@@ -26,3 +26,9 @@ export function contagem(ms: number, comHoras = true) {
   if (!comHoras && h === 0) return `${p(Math.floor(s / 60))}:${p(s % 60)}`;
   return `${p(h)}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
 }
+
+/** Data sem "hoje/amanhã", para textos que ficam guardados (prévia de link no WhatsApp). */
+export function diaFixo(iso: string | Date) {
+  const t = fmtDia.format(new Date(iso));
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}

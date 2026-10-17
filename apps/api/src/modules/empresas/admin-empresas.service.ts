@@ -19,6 +19,8 @@ const selectAdmin = {
   whatsapp: true,
   disposicaoPagar: true,
   notasAdmin: true,
+  origem: true,
+  indicadoPor: { select: { razaoSocial: true, nomeFantasia: true } },
   criadaEm: true,
   aprovadaEm: true,
   categorias: { select: { categoria: { select: { nome: true, ordem: true } } } },
@@ -47,6 +49,8 @@ type EmpresaSelecionada = {
   categorias: { categoria: { nome: string; ordem: number } }[];
   usuarios: { ultimoLogin: Date | null }[];
   _count: { lotes: number };
+  origem: string | null;
+  indicadoPor: { razaoSocial: string; nomeFantasia: string | null } | null;
 };
 
 export function paraEmpresaAdminDto(e: EmpresaSelecionada): EmpresaAdminDto {
@@ -72,6 +76,8 @@ export function paraEmpresaAdminDto(e: EmpresaSelecionada): EmpresaAdminDto {
     aprovadaEm: e.aprovadaEm?.toISOString() ?? null,
     ultimoLogin: logins.length ? new Date(Math.max(...logins)).toISOString() : null,
     lotes: e._count.lotes,
+    origem: e.origem,
+    indicadoPor: e.indicadoPor ? (e.indicadoPor.nomeFantasia ?? e.indicadoPor.razaoSocial) : null,
   };
 }
 

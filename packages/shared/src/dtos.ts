@@ -116,3 +116,16 @@ export interface ErroApiDto {
   campos?: Record<string, string[]>;
   aguardarSegundos?: number;
 }
+
+// ───────────── Marketing ─────────────
+
+/** Página pública do pregão (link das campanhas). Só o que a lista prévia já mostra. */
+export interface PregaoPublicoDto extends PregaoResumoDto {
+  fim: string | null; // ISO UTC, fim previsto do bloco principal
+}
+
+export interface ConviteDto {
+  codigo: string;
+  link: string;
+  indicados: number;
+}

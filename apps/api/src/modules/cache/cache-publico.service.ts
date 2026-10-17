@@ -21,11 +21,16 @@ export class CachePublicoService {
 
   invalidar(chave: string) {
     this.itens.delete(chave);
+    // A página pública de cada pregão (/p/<id>) muda junto com a lista de próximos.
+    if (chave === CACHE_PROXIMOS) {
+      for (const k of this.itens.keys()) if (k.startsWith(PREFIXO_PREGAO_PUBLICO)) this.itens.delete(k);
+    }
   }
 }
 
 export const CACHE_PROXIMOS = 'pregoes:proximos';
 export const CACHE_CATEGORIAS = 'categorias';
+export const PREFIXO_PREGAO_PUBLICO = 'pregao:';
 
 @Global()
 @Module({ providers: [CachePublicoService], exports: [CachePublicoService] })

@@ -36,13 +36,14 @@ export async function chamarApi<T>(caminho: string, opcoes: { method?: string; b
 
 export const soDigitos = (v: string) => v.replace(/\D/g, '');
 
+/** CNPJ sem pontuação. Aceita letras (CNPJ alfanumérico, emitido desde julho/2026). */
+export const limparCnpjDigitado = (v: string) => v.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 14);
+
 export function mascaraCnpj(v: string) {
-  const d = soDigitos(v).slice(0, 14);
-  return d
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
+  const c = limparCnpjDigitado(v);
+  const partes = [c.slice(0, 2), c.slice(2, 5), c.slice(5, 8), c.slice(8, 12), c.slice(12, 14)];
+  const separadores = ['', '.', '.', '/', '-'];
+  return partes.reduce((txt, p, i) => (p ? txt + separadores[i] + p : txt), '');
 }
 
 export function mascaraTelefone(v: string) {

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { MetricasDto, Periodo } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
-import { calcularMetricas } from './metricas.calculo';
+import { calcularMetricas, calcularOrigens } from './metricas.calculo';
 
 const SEMANA_MS = 7 * 86_400_000;
 
@@ -14,7 +14,7 @@ export class MetricasService {
     const desde = periodo === 'semana' ? new Date(agora.getTime() - SEMANA_MS) : new Date(0);
     const semana = new Date(agora.getTime() - SEMANA_MS);
 
-    const [pregoes, presencasSemana, interesses, vendedores, aprovados, pendentes, ativos] = await Promise.all([
+    const [pregoes, presencasSemana, interesses, vendedores, aprovados, pendentes, ativos, compradores] = await Promise.all([
       db.pregao.findMany({
         where: { status: 'encerrado', inicio: { gte: desde } },
         select: {
@@ -38,6 +38,15 @@ export class MetricasService {
       db.empresa.count({ where: { papel: 'comprador', status: 'aprovada' } }),
       db.empresa.count({ where: { papel: 'comprador', status: 'pendente' } }),
       db.empresa.count({ where: { papel: 'vendedor', lotes: { some: { slots: { some: { inicio: { gte: semana } } } } } } }),
+      db.empresa.findMany({
+        where: { papel: 'comprador', criadaEm: { gte: desde } },
+        select: {
+          origem: true,
+          status: true,
+          _count: { select: { interesses: true } },
+          usuarios: { select: { _count: { select: { presencas: true } } } },
+        },
+      }),
     ]);
 
     const porUsuario = new Map<string, Set<string>>();
@@ -60,6 +69,14 @@ export class MetricasService {
       compradores: { aprovados, pendentes },
       vendedoresAtivosSemana: ativos,
     });
-    return { periodo, metricas, pregoes: lista };
+    const origens = calcularOrigens(
+      compradores.map((c) => ({
+        origem: c.origem,
+        status: c.status,
+        interesses: c._count.interesses,
+        presencas: c.usuarios.reduce((n, u) => n + u._count.presencas, 0),
+      })),
+    );
+    return { periodo, metricas, pregoes: lista, origens };
   }
 }

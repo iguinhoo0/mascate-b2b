@@ -7,6 +7,7 @@ import {
   type MetricaDto,
   type PregaoMetricaDto,
 } from '@mascate/shared';
+import type { OrigemMetricaDto } from '@mascate/shared';
 
 /** Dados brutos lidos do banco para o período. Cálculo separado para ser testado sem banco. */
 export interface DadosMetricas {
@@ -82,4 +83,29 @@ export function calcularMetricas(d: DadosMetricas): { metricas: MetricaDto[]; pr
     });
 
   return { metricas, pregoes };
+}
+
+export interface CompradorOrigem {
+  origem: string | null;
+  status: string;
+  presencas: number;
+  interesses: number;
+}
+
+/**
+ * Funil por origem do cadastro: cadastros → aprovados → foram a algum pregão → demonstraram interesse.
+ * Convites viram uma linha só ("convite"); sem origem é "direto".
+ */
+export function calcularOrigens(compradores: CompradorOrigem[]): OrigemMetricaDto[] {
+  const linhas = new Map<string, OrigemMetricaDto>();
+  for (const c of compradores) {
+    const origem = !c.origem ? 'direto' : c.origem.startsWith('convite-') ? 'convite' : c.origem;
+    const l = linhas.get(origem) ?? { origem, cadastros: 0, aprovados: 0, presentes: 0, interesses: 0 };
+    l.cadastros++;
+    if (c.status === 'aprovada') l.aprovados++;
+    if (c.presencas > 0) l.presentes++;
+    if (c.interesses > 0) l.interesses++;
+    linhas.set(origem, l);
+  }
+  return [...linhas.values()].sort((a, b) => b.cadastros - a.cadastros || a.origem.localeCompare(b.origem));
 }

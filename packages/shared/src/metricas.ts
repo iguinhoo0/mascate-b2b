@@ -85,10 +85,30 @@ export interface PregaoMetricaDto {
   aceitos: number;
 }
 
+export interface OrigemMetricaDto {
+  origem: string;
+  cadastros: number;
+  aprovados: number;
+  presentes: number;
+  interesses: number;
+}
+
 export interface MetricasDto {
   periodo: Periodo;
   metricas: MetricaDto[];
   pregoes: PregaoMetricaDto[];
+  origens: OrigemMetricaDto[];
+}
+
+export interface AvisoAdminDto {
+  id: string;
+  categoria: string;
+  cnpj: string;
+  nome: string | null;
+  whatsapp: string;
+  origem: string | null;
+  criadoEm: string;
+  jaCadastrado: boolean;
 }
 
 export function mediana(valores: number[]): number | null {

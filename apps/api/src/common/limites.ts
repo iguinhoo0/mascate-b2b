@@ -28,7 +28,7 @@ export const LIMITE_INTERESSE = regra(30, 400);
 export class LimiteGuard extends ThrottlerGuard {
   protected async throwThrottlingException(_ctx: ExecutionContext, detalhe: ThrottlerLimitDetail): Promise<void> {
     throw new HttpException(
-      { mensagem: 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.', aguardarSegundos: Math.ceil(detalhe.timeToBlockExpire / 1000) || 60 },
+      { mensagem: 'Muitas tentativas seguidas. Aguarde um pouco e tente de novo.', aguardarSegundos: Math.max(1, Math.ceil(detalhe.timeToBlockExpire)) }, // o throttler já entrega em segundos
       HttpStatus.TOO_MANY_REQUESTS,
     );
   }

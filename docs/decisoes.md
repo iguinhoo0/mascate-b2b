@@ -105,3 +105,21 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - O vendedor define o mínimo **por quantidade** (unidades de venda) **ou por valor** (R$ em compras), campo `tipoMinimo`.
 - Só o campo do tipo escolhido fica preenchido. Quantidade mínima não passa do lote; valor mínimo não passa do valor total.
 - A sala mostra "Mínimo: 50" ou "Pedido mínimo: R$ 5.000,00 em compras".
+
+## Aquisição de compradores (17/10/2026)
+- **Página pública do pregão** `/p/<id>`: categoria, data, contagem e a lista prévia (nome e subcategoria,
+  em ordem alfabética). Nada de preço, quantidade, condições ou vendedor. Rascunho dá 404. Tem prévia de
+  link (imagem OG) para WhatsApp e redes. API: `GET /pregoes/:id/publico`, em cache; invalidar
+  `CACHE_PROXIMOS` limpa junto o cache de todas as páginas públicas.
+- **Origem do cadastro**: links com `?origem=<slug>` (letras minúsculas, números, - e _). A web guarda o
+  primeiro toque por 30 dias e manda no cadastro. Origem inválida vira vazia (não trava o cadastro).
+  Métricas mostram o funil por origem: cadastros, aprovados, foram a um pregão, deram interesse.
+  "Copiar lista para WhatsApp" já usa `/p/<id>?origem=whatsapp-lista`.
+- **Avise-me desta categoria**: CNPJ + WhatsApp (+ nome opcional), sem cadastro. Um registro por CNPJ e
+  categoria (repetir só atualiza o WhatsApp). Resposta sempre `{ok:true}`. Lista no admin em
+  Empresas → Avise-me, com "copiar contatos". Apagado depois de 365 dias.
+- **Convite do comprador**: comprador aprovado tem um link `/cadastro?convite=<código>` em Meus interesses.
+  O cadastro guarda `indicadoPorId` e origem `convite-<código>`; nas métricas os convites somam numa linha só.
+  Código inválido é ignorado em silêncio. Sem recompensa por indicação no MVP.
+- **CNPJ** agora confere os dígitos verificadores e aceita o formato alfanumérico (valor de cada
+  caractere = código ASCII − 48).
