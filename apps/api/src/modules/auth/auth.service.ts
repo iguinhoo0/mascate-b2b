@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable, BadRequestException } from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import type { UsuarioSessaoDto } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { segredoSessao } from '../../common/env';
@@ -6,6 +6,7 @@ import { EmailService } from './email.service';
 import {
   LIMITES_LOGIN,
   codigoConfere,
+  papelEfetivo,
   gerarCodigo,
   gerarTokenSessao,
   hashCodigo,
@@ -32,6 +33,8 @@ export type UsuarioDaSessao = {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
@@ -46,11 +49,11 @@ export class AuthService {
     const db = this.prisma.db;
 
     const envios = await db.codigoLogin.findMany({
-      where: { email, criadoEm: { gt: new Date(agora.getTime() - 3_600_000) } },
-      select: { criadoEm: true },
+      where: { email, criadoEm: { gt: new Date(agora.getTime() - 86_400_000) } },
+      select: { criadoEm: true, tentativas: true },
     });
     const limite = verificarLimiteEnvio(
-      envios.map((e) => e.criadoEm),
+      envios.map((e) => ({ criadoEm: e.criadoEm, queimado: e.tentativas >= LIMITES_LOGIN.maxTentativasPorCodigo })),
       agora,
     );
     if (!limite.ok) {
@@ -70,7 +73,10 @@ export class AuthService {
         expiraEm: new Date(agora.getTime() + LIMITES_LOGIN.validadeCodigoMinutos * 60_000),
       },
     });
-    if (usuario) await this.email.enviarCodigo(email, codigo);
+    // Não espera o Resend: o tempo de resposta não pode revelar se o e-mail existe.
+    if (usuario) {
+      this.email.enviarCodigo(email, codigo).catch((e) => this.logger.error(`Falha ao enviar código: ${String(e)}`));
+    }
   }
 
   /** Confere o código e cria a sessão. Devolve o token (vai para o cookie) e o usuário. */
@@ -95,11 +101,15 @@ export class AuthService {
       });
     }
 
-    const usuario = await db.usuario.findUnique({ where: { email }, select: { id: true } });
+    const usuario = await db.usuario.findUnique({ where: { email }, select: { id: true, papel: true } });
     if (!usuario) throw new BadRequestException({ mensagem: ERRO_CODIGO });
 
     const token = gerarTokenSessao();
-    const expiraEm = new Date(agora.getTime() + LIMITES_LOGIN.sessaoDias * 86_400_000);
+    const dias =
+      papelEfetivo(usuario.papel, email, process.env.ADMIN_EMAIL) === 'admin'
+        ? LIMITES_LOGIN.sessaoDiasAdmin
+        : LIMITES_LOGIN.sessaoDiasComprador;
+    const expiraEm = new Date(agora.getTime() + dias * 86_400_000);
     await db.$transaction([
       db.codigoLogin.update({ where: { id: registro.id }, data: { usadoEm: agora } }),
       db.usuario.update({ where: { id: usuario.id }, data: { ultimoLogin: agora } }),
@@ -130,7 +140,8 @@ export class AuthService {
       },
     });
     if (!sessao || sessao.expiraEm.getTime() <= agora.getTime()) return null;
-    return sessao.usuario;
+    const u = sessao.usuario;
+    return { ...u, papel: papelEfetivo(u.papel, u.email, process.env.ADMIN_EMAIL) };
   }
 
   async sair(token: string): Promise<void> {

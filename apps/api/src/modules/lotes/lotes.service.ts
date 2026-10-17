@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { MAX_FOTOS_LOTE, alertasAnonimato, type CategoriaComSubDto, type LoteAdminDto, type LoteEntrada } from '@mascate/shared';
+import sharp from 'sharp';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ArmazenamentoService } from '../arquivos/armazenamento.service';
+import { CACHE_PROXIMOS, CachePublicoService } from '../cache/cache-publico.service';
 import { paraLoteAdminDto, selectLoteAdmin, textoParaValidade } from './lotes.mapper';
 
 @Injectable()
@@ -9,6 +11,7 @@ export class LotesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly armazenamento: ArmazenamentoService,
+    private readonly cache: CachePublicoService,
   ) {}
 
   async listar(status?: LoteAdminDto['status']): Promise<LoteAdminDto[]> {
@@ -84,6 +87,8 @@ export class LotesService {
     await this.obter(id);
     await this.validar(dados, confirmarAnonimato);
     const lote = await this.prisma.db.lote.update({ where: { id }, data: this.dadosGravacao(dados), select: selectLoteAdmin });
+    // O nome do lote aparece na lista pública dos pregões publicados.
+    this.cache.invalidar(CACHE_PROXIMOS);
     return paraLoteAdminDto(lote);
   }
 
@@ -92,7 +97,8 @@ export class LotesService {
     if (lote.fotos.length >= MAX_FOTOS_LOTE) {
       throw new BadRequestException({ mensagem: `Cada lote aceita até ${MAX_FOTOS_LOTE} fotos.` });
     }
-    const url = await this.armazenamento.salvarImagem(`lotes/${id}`, arquivo.buffer, arquivo.mimetype);
+    const imagem = await prepararFoto(arquivo.buffer);
+    const url = await this.armazenamento.salvarImagem(`lotes/${id}`, imagem, 'image/webp');
     const ordem = Math.max(0, ...lote.fotos.map((f) => f.ordem)) + 1;
     await this.prisma.db.loteFoto.create({ data: { loteId: id, url, ordem } });
     return this.obter(id);
@@ -104,5 +110,22 @@ export class LotesService {
     await this.prisma.db.loteFoto.delete({ where: { id: fotoId } });
     await this.armazenamento.remover(foto.url);
     return this.obter(id);
+  }
+}
+
+/**
+ * Reprocessa a foto: confere que é imagem de verdade, aplica a rotação do EXIF,
+ * reduz para no máximo 1600px e grava em WEBP SEM metadados (o EXIF pode ter GPS
+ * e o aparelho do vendedor, o que quebraria o anonimato).
+ */
+export async function prepararFoto(entrada: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(entrada, { failOn: 'error', limitInputPixels: 50_000_000 })
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    throw new BadRequestException({ mensagem: 'O arquivo não é uma imagem válida. Use JPG, PNG ou WEBP.' });
   }
 }

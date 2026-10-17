@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { formatarCentavos, type MeuInteresseDto, type PregaoResumoDto } from '@mascate/shared';
 import { chamarApi } from '@/lib/cliente';
@@ -16,6 +17,20 @@ const situacao: Record<MeuInteresseDto['situacao'], { rotulo: string; cor: strin
 export function MeusInteresses() {
   const [lista, setLista] = useState<MeuInteresseDto[] | null>(null);
   const [proximo, setProximo] = useState<PregaoResumoDto | null>(null);
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const router = useRouter();
+
+  async function excluirConta() {
+    setExcluindo(true);
+    try {
+      await chamarApi('/comprador/conta', { method: 'DELETE' });
+      router.push('/');
+      router.refresh();
+    } catch {
+      setExcluindo(false);
+    }
+  }
 
   useEffect(() => {
     chamarApi<MeuInteresseDto[]>('/comprador/interesses').then(setLista).catch(() => setLista([]));
@@ -79,6 +94,28 @@ export function MeusInteresses() {
           <Link href="/pregoes" className="rounded-[10px] bg-preto px-4 py-2.5 text-sm font-bold text-amarelo no-underline">Ver itens</Link>
         </div>
       )}
+      <section className="mt-6 flex flex-col gap-2 border-t border-cinza-claro pt-6 text-sm">
+        {!confirmarExclusao ? (
+          <button type="button" onClick={() => setConfirmarExclusao(true)} className="self-start text-cinza underline">
+            Excluir minha conta e meus dados
+          </button>
+        ) : (
+          <div className="flex flex-col gap-3 rounded-xl border-2 border-laranja-escuro p-4">
+            <p>
+              Vamos apagar seu nome, e-mail e WhatsApp e encerrar seu acesso. Contatos que já foram passados a vendedores antes
+              disso não têm como ser recolhidos. Essa ação não pode ser desfeita.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={excluindo} onClick={() => void excluirConta()} className="min-h-11 rounded-[10px] bg-laranja-escuro px-4 font-bold text-white disabled:opacity-50">
+                {excluindo ? 'Excluindo…' : 'Excluir definitivamente'}
+              </button>
+              <button type="button" onClick={() => setConfirmarExclusao(false)} className="min-h-11 rounded-[10px] border-2 border-preto px-4 font-bold">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
     </main>
   );
 }

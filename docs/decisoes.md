@@ -80,3 +80,23 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
   Os cliques registram `vendedorAvisadoEm` e `contatoEnviadoEm`.
 - Métricas calculadas direto do banco, pelos pregões encerrados no período (semana ou todo o teste).
   Vendedores ativos = vendedores com lote em pregão nos últimos 7 dias.
+
+## Segurança (revisão de 17/10/2026)
+- Cadastro e consulta de CNPJ não revelam quem já está no Mascate. Cadastro repetido (CNPJ ou e-mail)
+  responde igual a um cadastro novo; se o e-mail já existe, ele recebe um código de login.
+- Login: 1 código/min, 5/hora e 10/dia por e-mail; 3 códigos queimados em 24h travam o e-mail por 24h.
+  O e-mail do código é enviado sem esperar o Resend (o tempo de resposta não revela cadastro).
+- Admin: o papel só vale para o e-mail em `ADMIN_EMAIL`; sessão de 7 dias (comprador: 30).
+- Recusar um comprador derruba as sessões dele; recusado não entra na sala nem no socket.
+- Limites por IP em todas as rotas (120/min e 2.000/h), mais apertados em código, login, CNPJ, cadastro
+  e interesse. `trust proxy` ligado em produção para ler o IP real atrás do Railway.
+- Fotos reprocessadas com sharp: só imagem válida, máx. 1600px, WEBP, sem EXIF (GPS e aparelho).
+- Cabeçalhos de segurança: helmet na API; CSP, X-Frame-Options, nosniff, Referrer-Policy e HSTS na web.
+- Erros inesperados respondem mensagem genérica; o detalhe fica só no log.
+- Em produção (NODE_ENV=production ou Railway) a API não sobe se faltar variável obrigatória.
+- Cache em memória de próximos pregões e categorias: visitas não acordam o Neon. Publicar, despublicar,
+  editar pregão ou lote e as mudanças de fase do motor invalidam o cache.
+- Limpeza diária às 04:10: sessões vencidas, códigos com mais de 2 dias, presenças com mais de 400 dias.
+- LGPD: termos e política de privacidade (rascunho para revisão jurídica; preencher
+  `NEXT_PUBLIC_RESPONSAVEL` e `NEXT_PUBLIC_CONTATO_EMAIL`) e exclusão de conta pelo comprador.
+- Backup diário cifrado pelo GitHub Actions (`.github/workflows/backup.yml`).

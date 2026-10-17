@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build",
-    "start": "next start --port ${PORT:-3000}",
+    "build": "next build && node scripts/preparar-standalone.mjs",
+    "start": "HOSTNAME=0.0.0.0 node .next/standalone/apps/web/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit"
   },

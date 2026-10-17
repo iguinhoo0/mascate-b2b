@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  papelEfetivo,
   codigoConfere,
   gerarCodigo,
   hashCodigo,
@@ -26,18 +27,38 @@ describe('hash do código', () => {
 });
 
 describe('verificarLimiteEnvio', () => {
+  const env = (s: number, queimado = false) => ({ criadoEm: seg(s), queimado });
   it('libera o primeiro envio', () => {
     expect(verificarLimiteEnvio([], agora)).toEqual({ ok: true });
   });
   it('bloqueia o segundo envio no mesmo minuto e diz quanto esperar', () => {
-    expect(verificarLimiteEnvio([seg(12)], agora)).toEqual({ ok: false, aguardarSegundos: 48 });
+    expect(verificarLimiteEnvio([env(12)], agora)).toEqual({ ok: false, aguardarSegundos: 48 });
   });
   it('libera depois de 1 minuto', () => {
-    expect(verificarLimiteEnvio([seg(60)], agora)).toEqual({ ok: true });
+    expect(verificarLimiteEnvio([env(60)], agora)).toEqual({ ok: true });
   });
   it('bloqueia o sexto envio na mesma hora', () => {
-    const envios = [seg(3000), seg(2400), seg(1800), seg(1200), seg(600)];
+    const envios = [env(3000), env(2400), env(1800), env(1200), env(600)];
     expect(verificarLimiteEnvio(envios, agora)).toEqual({ ok: false, aguardarSegundos: 600 });
+  });
+  it('bloqueia o 11º envio em 24h', () => {
+    const envios = Array.from({ length: 10 }, (_, i) => env(4000 + i * 7000));
+    const r = verificarLimiteEnvio(envios, agora);
+    expect(r.ok).toBe(false);
+  });
+  it('trava 24h depois de 3 códigos queimados', () => {
+    const envios = [env(20000, true), env(10000, true), env(5000, true)];
+    expect(verificarLimiteEnvio(envios, agora)).toEqual({ ok: false, aguardarSegundos: 86400 - 5000 });
+    expect(verificarLimiteEnvio([env(20000, true), env(10000, true)], agora)).toEqual({ ok: true });
+  });
+});
+
+describe('papelEfetivo', () => {
+  it('admin só com o e-mail do ADMIN_EMAIL', () => {
+    expect(papelEfetivo('admin', 'Igor@Mascate.com', 'igor@mascate.com')).toBe('admin');
+    expect(papelEfetivo('admin', 'outro@mascate.com', 'igor@mascate.com')).toBe('comprador');
+    expect(papelEfetivo('admin', 'igor@mascate.com', undefined)).toBe('comprador');
+    expect(papelEfetivo('comprador', 'igor@mascate.com', 'igor@mascate.com')).toBe('comprador');
   });
 });
 

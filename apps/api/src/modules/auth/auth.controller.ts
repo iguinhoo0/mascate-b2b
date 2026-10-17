@@ -2,6 +2,8 @@ import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nes
 import type { Request, Response } from 'express';
 import { pedirCodigoSchema, validarCodigoSchema } from '@mascate/shared';
 import { z } from 'zod';
+import { Throttle } from '@nestjs/throttler';
+import { LIMITE_ENTRAR, LIMITE_PEDIR_CODIGO } from '../../common/limites';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
 import { AuthService, type UsuarioDaSessao } from './auth.service';
 import { COOKIE_SESSAO, opcoesCookieSessao } from './cookie';
@@ -11,6 +13,7 @@ import { SessaoGuard, UsuarioAtual } from './sessao.guard';
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  @Throttle(LIMITE_PEDIR_CODIGO)
   @Post('codigo')
   @HttpCode(200)
   async pedirCodigo(@Body(new ZodValidationPipe(pedirCodigoSchema)) body: z.infer<typeof pedirCodigoSchema>) {
@@ -18,6 +21,7 @@ export class AuthController {
     return { ok: true };
   }
 
+  @Throttle(LIMITE_ENTRAR)
   @Post('entrar')
   @HttpCode(200)
   async entrar(

@@ -1,14 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import type { PregaoResumoDto } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CACHE_PROXIMOS, CachePublicoService } from '../cache/cache-publico.service';
 import { montarListaPrevia } from './pregoes.mapper';
 
 @Injectable()
 export class PregoesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CachePublicoService,
+  ) {}
+
+  /** Público e muito acessado: vem do cache; o banco só é lido depois de alguma mudança. */
+  proximos(): Promise<PregaoResumoDto[]> {
+    // Validade longa de segurança; as mudanças reais invalidam na hora.
+    return this.cache.obter(CACHE_PROXIMOS, 6 * 3_600_000, () => this.buscarProximos());
+  }
 
   /** Pregões publicados que ainda não terminaram, com a lista prévia dos itens. */
-  async proximos(): Promise<PregaoResumoDto[]> {
+  private async buscarProximos(): Promise<PregaoResumoDto[]> {
     const pregoes = await this.prisma.db.pregao.findMany({
       where: { status: { in: ['publicado', 'ao_vivo', 'repescagem'] } },
       orderBy: { inicio: 'asc' },

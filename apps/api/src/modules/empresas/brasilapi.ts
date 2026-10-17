@@ -38,7 +38,22 @@ export function mapearBrasilApi(json: Record<string, unknown>): DadosCnpj {
 export class CnpjNaoEncontradoError extends Error {}
 export class ConsultaCnpjIndisponivelError extends Error {}
 
+/** Cache de 1h: evita consultar a BrasilAPI de novo no envio do cadastro e protege contra abuso. */
+const cache = new Map<string, { dados: DadosCnpj; expira: number }>();
+const CACHE_MS = 3_600_000;
+const CACHE_MAX = 2_000;
+
 export async function consultarCnpj(cnpj: string): Promise<DadosCnpj> {
+  const agora = Date.now();
+  const emCache = cache.get(cnpj);
+  if (emCache && emCache.expira > agora) return emCache.dados;
+  const dados = await buscarNaBrasilApi(cnpj);
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
+  cache.set(cnpj, { dados, expira: agora + CACHE_MS });
+  return dados;
+}
+
+async function buscarNaBrasilApi(cnpj: string): Promise<DadosCnpj> {
   let res: Response;
   try {
     res = await fetch(`${process.env.BRASILAPI_URL ?? 'https://brasilapi.com.br'}/api/cnpj/v1/${cnpj}`, {

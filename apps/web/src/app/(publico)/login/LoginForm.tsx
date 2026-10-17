@@ -110,7 +110,8 @@ export function LoginForm() {
         )}
         <h1 className="text-[28px] md:text-[32px]">Digite o código</h1>
         <p className="text-grafite">
-          Mandamos um código de 6 dígitos para <strong className="text-preto">{email}</strong>. Ele vale por 10 minutos.
+          {veioDoCadastro ? 'Se o cadastro foi aceito, mandamos' : 'Se o e-mail estiver cadastrado, mandamos'} um código de 6 dígitos para{' '}
+          <strong className="text-preto">{email}</strong>. Ele vale por 10 minutos.
         </p>
       </div>
       <Campo
@@ -152,7 +153,7 @@ export function LoginForm() {
         </button>
       </div>
       <div className="rounded-xl bg-creme px-4 py-3 text-sm leading-relaxed">
-        Não chegou? Veja a caixa de spam. Sem senha para lembrar: você fica conectado por 30 dias neste aparelho.
+        Não chegou? Veja a caixa de spam e confira o e-mail. Se esse CNPJ ou e-mail já tinha cadastro, entre com o e-mail usado antes. Sem senha para lembrar: você fica conectado por 30 dias neste aparelho.
       </div>
     </form>
   );

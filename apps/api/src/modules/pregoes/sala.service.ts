@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { slotNoPalco, type LoteCompradorDto, type SalaEstadoDto } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { UsuarioDaSessao } from '../auth/auth.service';
@@ -79,6 +79,9 @@ export class SalaService {
 
   /** Estado da sala para o comprador. Sempre lido do banco. */
   async estado(pregaoId: string, usuario: UsuarioDaSessao, agora = new Date()): Promise<SalaEstadoDto> {
+    if (usuario.empresa?.status === 'recusada') {
+      throw new ForbiddenException({ mensagem: 'Seu cadastro não foi aprovado. Fale com a gente pelo WhatsApp.' });
+    }
     const db = this.prisma.db;
     const p = await db.pregao.findUnique({
       where: { id: pregaoId },
@@ -133,6 +136,7 @@ export class SalaService {
 
   /** Registra a entrada do comprador na sala (métrica de presença). */
   async registrarPresenca(pregaoId: string, usuario: UsuarioDaSessao, agora = new Date()) {
+    if (usuario.empresa?.status === 'recusada') return { ok: false };
     const db = this.prisma.db;
     // Uma presença por usuário a cada 10 min basta para a métrica.
     const recente = await db.presencaSala.findFirst({

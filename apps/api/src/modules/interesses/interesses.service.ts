@@ -70,6 +70,31 @@ export class InteressesService {
     return { ok: true };
   }
 
+  /**
+   * Exclusão a pedido do comprador (LGPD): apaga nome e contatos e encerra as sessões.
+   * Os interesses ficam sem dados pessoais, só para as métricas. Contatos já repassados
+   * a vendedores antes da exclusão não têm como ser recolhidos (dito na política).
+   */
+  async excluirConta(usuario: UsuarioDaSessao) {
+    if (usuario.papel !== 'comprador') throw new ForbiddenException({ mensagem: 'Só a conta de comprador pode ser excluída por aqui.' });
+    const db = this.prisma.db;
+    const marca = `excluido-${usuario.id}@mascate.invalid`;
+    await db.$transaction([
+      db.sessao.deleteMany({ where: { usuarioId: usuario.id } }),
+      db.usuario.update({ where: { id: usuario.id }, data: { nome: 'Conta excluída', email: marca, whatsapp: null } }),
+      ...(usuario.empresaId
+        ? [
+            db.empresa.update({
+              where: { id: usuario.empresaId },
+              data: { contatoNome: null, contatoEmail: null, whatsapp: null, status: 'recusada', notasAdmin: 'Conta excluída a pedido do comprador.' },
+            }),
+            db.interesse.updateMany({ where: { empresaId: usuario.empresaId }, data: { observacao: null } }),
+          ]
+        : []),
+    ]);
+    return { ok: true };
+  }
+
   async meus(usuario: UsuarioDaSessao): Promise<MeuInteresseDto[]> {
     if (!usuario.empresaId) return [];
     const lista = await this.prisma.db.interesse.findMany({

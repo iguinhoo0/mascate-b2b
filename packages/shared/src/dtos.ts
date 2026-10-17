@@ -88,7 +88,6 @@ export interface CnpjConsultaDto {
   uf: string;
   ativa: boolean;
   situacao: string;
-  jaCadastrado: boolean;
 }
 
 export interface CategoriaDto {

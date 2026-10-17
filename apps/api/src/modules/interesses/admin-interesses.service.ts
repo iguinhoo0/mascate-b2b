@@ -49,9 +49,13 @@ export class AdminInteressesService {
       take: 200,
       select: selectInteresseAdmin,
     });
-    // Interesses anteriores de cada comprador (entra no perfil anônimo).
-    const anteriores = await Promise.all(
-      lista.map((i) => db.interesse.count({ where: { empresaId: i.empresaId, criadoEm: { lt: i.criadoEm } } })),
+    // Interesses anteriores de cada comprador (entra no perfil anônimo): uma consulta só.
+    const historico = await db.interesse.findMany({
+      where: { empresaId: { in: [...new Set(lista.map((i) => i.empresaId))] } },
+      select: { empresaId: true, criadoEm: true },
+    });
+    const anteriores = lista.map(
+      (i) => historico.filter((h) => h.empresaId === i.empresaId && h.criadoEm.getTime() < i.criadoEm.getTime()).length,
     );
     return lista.map((i, k) => ({
       id: i.id,

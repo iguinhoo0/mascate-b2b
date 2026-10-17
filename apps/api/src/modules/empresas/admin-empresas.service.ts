@@ -147,6 +147,10 @@ export class AdminEmpresasService {
       },
       select: selectAdmin,
     });
+    // Recusou: derruba as sessões abertas dessa empresa.
+    if (dados.status === 'recusada') {
+      await db.sessao.deleteMany({ where: { usuario: { empresaId: id } } });
+    }
     return paraEmpresaAdminDto(atualizada);
   }
 }

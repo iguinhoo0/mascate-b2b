@@ -44,11 +44,15 @@ docs/           escopo, arquitetura, marca, decisões e mockups das telas
 
 ## Deploy
 
-Railway com dois serviços a partir deste repositório (push na `main` publica):
+Railway com dois serviços a partir deste repositório (push na `main` publica). Em ambos, defina `NODE_ENV=production`.
 
 | Serviço | Build | Start |
 | --- | --- | --- |
 | api | `pnpm install && pnpm --filter @mascate/api... build` | `pnpm db:deploy && pnpm --filter @mascate/api start` |
 | web | `pnpm install && pnpm --filter @mascate/web... build` | `pnpm --filter @mascate/web start` |
 
-Variáveis de ambiente: ver `.env.example`.
+A web roda o servidor standalone do Next (`.next/standalone`). As variáveis `NEXT_PUBLIC_*` entram no build:
+defina antes de construir. A API recusa subir em produção se faltar alguma variável obrigatória
+(ver `apps/api/src/common/env.ts`). Lista completa no `.env.example`.
+
+Backup: configure os segredos `DIRECT_URL` e `BACKUP_PASSPHRASE` no GitHub para o workflow diário.

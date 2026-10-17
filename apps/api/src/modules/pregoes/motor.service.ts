@@ -2,6 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { acaoDoMotor, planejarRepescagem, proximoMarco, slotNoPalco, type SlotMotor } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CACHE_PROXIMOS, CachePublicoService } from '../cache/cache-publico.service';
 import { PregaoGateway } from './pregao.gateway';
 
 /**
@@ -21,6 +22,7 @@ export class MotorPregaoService implements OnApplicationBootstrap {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: PregaoGateway,
+    private readonly cache: CachePublicoService,
   ) {}
 
   async onApplicationBootstrap() {
@@ -94,6 +96,8 @@ export class MotorPregaoService implements OnApplicationBootstrap {
     agora: Date,
   ): Promise<{ status: 'ao_vivo' | 'repescagem' | 'encerrado'; slots: SlotMotor[] }> {
     const db = this.prisma.db;
+    // Toda mudança de fase muda a lista pública de próximos pregões.
+    this.cache.invalidar(CACHE_PROXIMOS);
 
     if (acao === 'iniciar') {
       await db.pregao.updateMany({ where: { id: p.id, status: 'publicado' }, data: { status: 'ao_vivo' } });

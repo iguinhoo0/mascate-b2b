@@ -41,6 +41,10 @@ describe('datas em São Paulo', () => {
     expect(d.toISOString()).toBe('2026-10-16T18:30:00.000Z');
     expect(partesSaoPaulo(d)).toEqual({ data: '2026-10-16', hora: '15:30' });
   });
+  it('respeita o horário de verão quando ele existe (dez/2018 era UTC−2)', () => {
+    expect(dataHoraSaoPaulo('2018-12-01', '15:30').toISOString()).toBe('2018-12-01T17:30:00.000Z');
+    expect(partesSaoPaulo(new Date('2018-12-01T17:30:00Z'))).toEqual({ data: '2018-12-01', hora: '15:30' });
+  });
 });
 
 describe('ordem por vendedor', () => {

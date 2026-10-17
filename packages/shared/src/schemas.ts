@@ -21,10 +21,10 @@ export const PORTES = ['Até 9 funcionários', '10 a 49 funcionários', '50 a 99
 export const cadastroCompradorSchema = z.object({
   cnpj: cnpjSchema,
   porte: z.enum(PORTES),
-  nome: z.string().trim().min(2, 'Informe seu nome'),
-  email: z.string().trim().toLowerCase().email('E-mail inválido'),
+  nome: z.string().trim().min(2, 'Informe seu nome').max(120),
+  email: z.string().trim().toLowerCase().email('E-mail inválido').max(160),
   whatsapp: whatsappSchema,
-  categoriaIds: z.array(z.string()).min(1, 'Escolha ao menos uma categoria'),
+  categoriaIds: z.array(z.string().max(40)).min(1, 'Escolha ao menos uma categoria').max(30),
   aceiteTermos: z.literal(true, { message: 'É preciso aceitar os termos' }),
 });
 export type CadastroComprador = z.infer<typeof cadastroCompradorSchema>;
@@ -40,8 +40,8 @@ export const validarCodigoSchema = z.object({
 
 /** "Tenho interesse" na sala do pregão. */
 export const registrarInteresseSchema = z.object({
-  slotId: z.string(),
-  quantidade: z.number().int().positive().optional(),
+  slotId: z.string().max(40),
+  quantidade: z.number().int().positive().max(100_000_000, 'Quantidade acima do permitido').optional(),
   observacao: z.string().trim().max(280).optional(),
 });
 export type RegistrarInteresse = z.infer<typeof registrarInteresseSchema>;

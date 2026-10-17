@@ -36,9 +36,38 @@ export function slotNoPalco<T extends { inicio: Date; fim: Date }>(slots: T[], a
 
 // ───────────── Datas em São Paulo ─────────────
 
-/** "2026-10-16" + "15:30" em São Paulo → Date (UTC). São Paulo não tem horário de verão desde 2019. */
+/** Diferença (ms) entre o horário de São Paulo e o UTC no instante dado. Usa a tabela de fusos do sistema. */
+function deslocamentoSaoPaulo(instante: Date): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: FUSO_EXIBICAO,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+      .formatToParts(instante)
+      .map((x) => [x.type, x.value]),
+  );
+  const comoUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
+  return comoUtc - Math.floor(instante.getTime() / 1000) * 1000;
+}
+
+/**
+ * "2026-10-16" + "15:30" em São Paulo → Date (UTC). Usa o fuso real, então continua
+ * certo se o horário de verão voltar.
+ */
 export function dataHoraSaoPaulo(data: string, hora: string): Date {
-  return new Date(`${data}T${hora}:00-03:00`);
+  const [a, m, d] = data.split('-').map(Number);
+  const [h, min] = hora.split(':').map(Number);
+  const comoUtc = Date.UTC(a, m - 1, d, h, min);
+  // Duas passadas resolvem a virada do horário de verão.
+  let t = comoUtc - deslocamentoSaoPaulo(new Date(comoUtc));
+  t = comoUtc - deslocamentoSaoPaulo(new Date(t));
+  return new Date(t);
 }
 
 /** Date → { data: "AAAA-MM-DD", hora: "HH:MM" } em São Paulo. */

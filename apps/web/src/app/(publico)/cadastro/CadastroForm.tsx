@@ -105,7 +105,7 @@ export function CadastroForm() {
     'flex w-full min-w-0 max-w-[560px] flex-col gap-5 rounded-[20px] border border-preto bg-white p-6 md:p-9';
 
   if (passo === 1) {
-    const podeContinuar = !!empresa && empresa.ativa && !empresa.jaCadastrado;
+    const podeContinuar = !!empresa && empresa.ativa;
     return (
       <form
         className={cardForm}
@@ -166,15 +166,6 @@ export function CadastroForm() {
 
         {empresa && !empresa.ativa && (
           <AvisoErro>Só aceitamos CNPJ com situação ativa na Receita.</AvisoErro>
-        )}
-        {empresa?.jaCadastrado && (
-          <AvisoErro>
-            Este CNPJ já tem cadastro.{' '}
-            <Link href="/login" className="underline">
-              Entre com o e-mail cadastrado
-            </Link>
-            .
-          </AvisoErro>
         )}
 
         <div className="flex flex-col gap-1.5">

@@ -1,0 +1,33 @@
+name: Backup do banco
+
+# Todo dia às 03:30 (Brasília): pg_dump do Neon, cifrado, guardado como artefato por 14 dias.
+# Segredos no GitHub (Settings → Secrets and variables → Actions):
+#   DIRECT_URL         conexão direta do Neon (sem -pooler)
+#   BACKUP_PASSPHRASE  senha para cifrar o arquivo (guarde fora do GitHub)
+# Para restaurar: baixe o artefato, rode
+#   gpg --decrypt mascate.dump.gpg > mascate.dump && pg_restore -d "<conexão>" --clean --no-owner mascate.dump
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dump cifrado
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          test -n "$DIRECT_URL" && test -n "$BACKUP_PASSPHRASE"
+          docker run --rm -e DIRECT_URL postgres:17 sh -c 'pg_dump --format=custom --no-owner "$DIRECT_URL"' > mascate.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o mascate.dump.gpg mascate.dump
+          rm mascate.dump
+          ls -la mascate.dump.gpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: mascate.dump.gpg
+          retention-days: 14

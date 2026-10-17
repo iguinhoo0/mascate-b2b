@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { planejarSlots, type PregaoAdminDto, type PregaoEntrada } from '@mascate/shared';
 import type { Prisma } from '@mascate/db';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CACHE_PROXIMOS, CachePublicoService } from '../cache/cache-publico.service';
 import { MotorPregaoService } from './motor.service';
 
 const selectPregaoAdmin = {
@@ -96,6 +97,7 @@ export class AdminPregoesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly motor: MotorPregaoService,
+    private readonly cache: CachePublicoService,
   ) {}
 
   async listar(): Promise<PregaoAdminDto[]> {
@@ -205,6 +207,7 @@ export class AdminPregoesService {
       }),
     ]);
     if (atual.status === 'publicado') await this.motor.reagendar();
+    this.cache.invalidar(CACHE_PROXIMOS);
     return this.obter(id);
   }
 
@@ -217,6 +220,7 @@ export class AdminPregoesService {
     if (!p.slots.length) throw new BadRequestException({ mensagem: 'Adicione pelo menos 1 lote antes de publicar.' });
     await this.prisma.db.pregao.update({ where: { id }, data: { status: 'publicado', publicadoEm: agora } });
     await this.motor.reagendar();
+    this.cache.invalidar(CACHE_PROXIMOS);
     return this.obter(id);
   }
 
@@ -227,6 +231,7 @@ export class AdminPregoesService {
     });
     if (!r.count) throw new BadRequestException({ mensagem: 'Só dá para despublicar antes do início.' });
     await this.motor.reagendar();
+    this.cache.invalidar(CACHE_PROXIMOS);
     return this.obter(id);
   }
 

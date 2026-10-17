@@ -1,7 +1,8 @@
 import {
   BadRequestException,
-  ConflictException,
+  HttpException,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -12,6 +13,8 @@ import { CnpjNaoEncontradoError, consultarCnpj, type DadosCnpj } from './brasila
 
 @Injectable()
 export class EmpresasService {
+  private readonly logger = new Logger(EmpresasService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
@@ -30,10 +33,12 @@ export class EmpresasService {
     }
   }
 
-  /** Passo 1 do cadastro: mostra os dados da Receita antes de continuar. */
+  /**
+   * Passo 1 do cadastro: mostra os dados da Receita antes de continuar.
+   * Não diz se o CNPJ já está no Mascate: isso revelaria quem é vendedor.
+   */
   async consultar(cnpj: string): Promise<CnpjConsultaDto> {
     const d = await this.dadosReceita(cnpj);
-    const existente = await this.prisma.db.empresa.findUnique({ where: { cnpj }, select: { id: true } });
     return {
       cnpj: d.cnpj,
       razaoSocial: d.razaoSocial,
@@ -43,7 +48,6 @@ export class EmpresasService {
       uf: d.uf,
       ativa: d.ativa,
       situacao: d.situacao,
-      jaCadastrado: !!existente,
     };
   }
 
@@ -60,20 +64,6 @@ export class EmpresasService {
       });
     }
 
-    const [cnpjExiste, emailExiste] = await Promise.all([
-      db.empresa.findUnique({ where: { cnpj: dados.cnpj }, select: { id: true } }),
-      db.usuario.findUnique({ where: { email: dados.email }, select: { id: true } }),
-    ]);
-    if (cnpjExiste) {
-      throw new ConflictException({ mensagem: 'Este CNPJ já tem cadastro. Entre com o e-mail cadastrado.' });
-    }
-    if (emailExiste) {
-      throw new ConflictException({
-        mensagem: 'Este e-mail já tem cadastro. Use outro ou entre com ele.',
-        campos: { email: ['E-mail já cadastrado'] },
-      });
-    }
-
     const categorias = await db.categoria.findMany({
       where: { id: { in: dados.categoriaIds } },
       select: { id: true },
@@ -83,6 +73,18 @@ export class EmpresasService {
         mensagem: 'Escolha ao menos uma categoria.',
         campos: { categoriaIds: ['Escolha ao menos uma categoria'] },
       });
+    }
+
+    const [cnpjExiste, emailExiste] = await Promise.all([
+      db.empresa.findUnique({ where: { cnpj: dados.cnpj }, select: { id: true } }),
+      db.usuario.findUnique({ where: { email: dados.email }, select: { id: true } }),
+    ]);
+    // Resposta igual com ou sem cadastro anterior: não revela e-mails nem CNPJs que já estão no Mascate.
+    // E-mail já cadastrado recebe um código de login (é o dono dele que vai ler).
+    if (cnpjExiste || emailExiste) {
+      this.logger.warn(`Cadastro repetido ignorado (${cnpjExiste ? 'CNPJ' : ''}${cnpjExiste && emailExiste ? ' e ' : ''}${emailExiste ? 'e-mail' : ''} já existente).`);
+      if (emailExiste) await this.enviarCodigoSemErro(dados.email);
+      return { email: dados.email };
     }
 
     await db.empresa.create({
@@ -113,7 +115,16 @@ export class EmpresasService {
       },
     });
 
-    await this.auth.pedirCodigo(dados.email);
+    await this.enviarCodigoSemErro(dados.email);
     return { email: dados.email };
+  }
+
+  /** O limite de envios não pode virar sinal de que o e-mail já existia. */
+  private async enviarCodigoSemErro(email: string) {
+    try {
+      await this.auth.pedirCodigo(email);
+    } catch (e) {
+      if (!(e instanceof HttpException)) throw e;
+    }
   }
 }
