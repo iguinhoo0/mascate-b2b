@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { AcoesCabecalho } from '@/components/AcoesCabecalho';
 import { Contagem } from '@/components/Contagem';
 import { Wordmark } from '@/components/Wordmark';
 import { WHATSAPP_MASCATE, buscarCategorias, buscarProximosPregoes } from '@/lib/api';
@@ -61,8 +62,7 @@ export default async function Home() {
             <a href="#como" className="hidden no-underline lg:inline">Como funciona</a>
             <a href="#vendedores" className="hidden no-underline lg:inline">Para vendedores</a>
             <a href="#duvidas" className="hidden no-underline lg:inline">Dúvidas</a>
-            <Link href="/login" className="no-underline">Entrar</Link>
-            <Link href="/cadastro" className="hidden rounded-[10px] bg-preto px-5 py-3 text-amarelo no-underline sm:inline">CADASTRAR EMPRESA</Link>
+            <AcoesCabecalho />
           </nav>
         </div>
       </header>
@@ -104,9 +104,9 @@ export default async function Home() {
                 </div>
                 <ul className="flex flex-col gap-2">
                   {destaque.itens.slice(0, 5).map((i) => (
-                    <li key={i.nome} className="flex justify-between gap-3 rounded-lg bg-grafite px-3 py-2.5 text-[15px] font-bold">
-                      <span>{i.nome}</span>
-                      {i.subcategoria && <span className="text-xs text-amarelo">{i.subcategoria}</span>}
+                    <li key={i.nome} className="flex items-center justify-between gap-3 rounded-lg bg-grafite px-3 py-2.5 text-[15px] font-bold">
+                      <span className="min-w-0">{i.nome}</span>
+                      {i.subcategoria && <span className="max-w-[45%] shrink-0 text-right text-xs leading-tight text-amarelo">{i.subcategoria}</span>}
                     </li>
                   ))}
                 </ul>

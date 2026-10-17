@@ -5,6 +5,7 @@ import type { LoteAdminDto } from '@mascate/shared';
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
 import { LoteForm } from '../LoteForm';
+import { CarregandoTela } from '@/components/Carregando';
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -18,6 +19,6 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   }, [id]);
 
   if (erro) return <AvisoErro>{erro}</AvisoErro>;
-  if (!lote) return <p className="text-cinza">Carregando…</p>;
+  if (!lote) return <CarregandoTela />;
   return <LoteForm lote={lote} />;
 }

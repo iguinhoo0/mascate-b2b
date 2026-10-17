@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { UsuarioSessaoDto } from '@mascate/shared';
 import { AvisoErro, Campo } from '@/components/Campo';
 import { ErroApi, chamarApi, soDigitos } from '@/lib/cliente';
+import { Spinner } from '@/components/Carregando';
 
 const ESPERA_REENVIO = 60;
 const botaoPrimario =
@@ -15,6 +16,10 @@ export function LoginForm() {
   const params = useSearchParams();
   const emailInicial = params.get('email') ?? '';
   const veioDoCadastro = params.get('novo') === '1';
+  const expirou = params.get('expirou') === '1';
+  // Volta para onde estava quando a sessão caiu (só caminhos internos).
+  const volta = params.get('volta');
+  const voltaSegura = volta && /^\/(?!\/)/.test(volta) ? volta : null;
 
   // Vindo do cadastro, o código já foi enviado: começa direto no passo do código.
   const [etapa, setEtapa] = useState<'email' | 'codigo'>(veioDoCadastro && emailInicial ? 'codigo' : 'email');
@@ -64,7 +69,9 @@ export function LoginForm() {
     setErro(null);
     try {
       const usuario = await chamarApi<UsuarioSessaoDto>('/auth/entrar', { body: { email, codigo } });
-      router.push(usuario.papel === 'admin' ? '/admin' : '/pregoes');
+      const ehAdmin = usuario.papel === 'admin';
+      const destino = voltaSegura && voltaSegura.startsWith('/admin') === ehAdmin ? voltaSegura : ehAdmin ? '/admin' : '/pregoes';
+      router.push(destino);
       router.refresh();
     } catch (e) {
       setErro(e instanceof ErroApi ? e.message : 'Não foi possível entrar.');
@@ -87,13 +94,18 @@ export function LoginForm() {
           <h1 className="text-[28px] md:text-[32px]">Entrar</h1>
           <p className="text-grafite">Informe o e-mail do cadastro. Vamos mandar um código de 6 dígitos.</p>
         </div>
+        {expirou && !erro && (
+          <div role="status" className="rounded-xl border-2 border-preto bg-amarelo px-4 py-3 text-sm font-semibold">
+            Sua sessão terminou. Entre de novo para continuar.
+          </div>
+        )}
         <Campo id="email" rotulo="E-mail" type="email" autoComplete="email" placeholder="voce@empresa.com.br" required value={email} onChange={(e) => setEmail(e.target.value)} />
         {erro && <AvisoErro>{erro}</AvisoErro>}
         <button type="submit" disabled={carregando || !email} className={botaoPrimario}>
-          {carregando ? 'Enviando…' : 'Receber código'}
+          {carregando ? <><Spinner className="mr-2" />Enviando</> : 'Receber código'}
         </button>
         <div className="rounded-xl bg-creme px-4 py-3 text-sm leading-relaxed">
-          Sem senha para lembrar: você fica conectado por 30 dias neste aparelho.
+          Sem senha para lembrar: o acesso é por um código enviado ao seu e-mail.
         </div>
       </form>
     );
@@ -129,7 +141,7 @@ export function LoginForm() {
       />
       {erro && <AvisoErro>{erro}</AvisoErro>}
       <button type="submit" disabled={carregando} className={botaoPrimario}>
-        {carregando ? 'Entrando…' : 'Entrar'}
+        {carregando ? <><Spinner className="mr-2" />Entrando</> : 'Entrar'}
       </button>
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         {espera > 0 ? (
@@ -153,7 +165,7 @@ export function LoginForm() {
         </button>
       </div>
       <div className="rounded-xl bg-creme px-4 py-3 text-sm leading-relaxed">
-        Não chegou? Veja a caixa de spam e confira o e-mail. Se esse CNPJ ou e-mail já tinha cadastro, entre com o e-mail usado antes. Sem senha para lembrar: você fica conectado por 30 dias neste aparelho.
+        Não chegou? Veja a caixa de spam e confira o e-mail. Se esse CNPJ ou e-mail já tinha cadastro, entre com o e-mail usado antes.
       </div>
     </form>
   );

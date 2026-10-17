@@ -1,3 +1,4 @@
+import { urlDaFoto } from '../arquivos/armazenamento.service';
 import { precoLeadCentavos, valorTotalLoteCentavos, type LoteAdminDto } from '@mascate/shared';
 
 export const selectLoteAdmin = {
@@ -49,6 +50,7 @@ export function paraLoteAdminDto(l: LoteSelecionado): LoteAdminDto {
   const { _count, vendedor, ...resto } = l;
   return {
     ...resto,
+    fotos: l.fotos.map((f) => ({ ...f, url: urlDaFoto(f.url) })),
     vendedor: { id: vendedor.id, nome: vendedor.nomeFantasia ?? vendedor.razaoSocial },
     validade: validadeParaTexto(l.validade),
     criadoEm: l.criadoEm.toISOString(),

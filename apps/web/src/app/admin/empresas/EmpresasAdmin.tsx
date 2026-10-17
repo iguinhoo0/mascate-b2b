@@ -10,6 +10,7 @@ import {
 import { AvisoErro, Campo } from '@/components/Campo';
 import { atualizarContagem } from '@/components/admin/MenuAdmin';
 import { ErroApi, chamarApi, mascaraCnpj, mascaraTelefone } from '@/lib/cliente';
+import { CarregandoTela, Spinner } from '@/components/Carregando';
 
 type Aba = 'comprador' | 'vendedor';
 
@@ -159,7 +160,7 @@ function FormVendedor({ onCriado, onCancelar }: { onCriado: (e: EmpresaAdminDto)
       {erro && <AvisoErro>{erro}</AvisoErro>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={salvando} className={`${botao} bg-preto text-amarelo disabled:opacity-50`}>
-          {salvando ? 'Consultando CNPJ…' : 'Cadastrar vendedor'}
+          {salvando ? <><Spinner className="mr-2" />Consultando CNPJ</> : 'Cadastrar vendedor'}
         </button>
         <button type="button" onClick={onCancelar} className={`${botao} bg-white`}>Cancelar</button>
       </div>
@@ -277,7 +278,7 @@ export function EmpresasAdmin() {
       </div>
 
       {erro && <AvisoErro>{erro}</AvisoErro>}
-      {!lista && !erro && <p className="text-cinza">Carregando…</p>}
+      {!lista && !erro && <CarregandoTela />}
 
       {aba === 'comprador' && lista && (
         <div className="flex flex-col gap-5">

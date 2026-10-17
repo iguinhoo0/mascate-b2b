@@ -11,6 +11,29 @@ const EXTENSAO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'pn
 export const TIPOS_IMAGEM = Object.keys(EXTENSAO);
 
 /**
+ * O banco guarda só a chave da foto (ex.: lotes/<id>/<arquivo>.webp); a URL é montada na leitura
+ * com o endereço público atual. Trocar R2_PUBLIC_URL (ou o domínio do bucket) não quebra fotos antigas.
+ * Fotos gravadas antes com a URL inteira também funcionam: a chave é extraída dela.
+ */
+export function chaveDaFoto(armazenado: string): string {
+  if (!/^https?:\/\//.test(armazenado)) return armazenado.replace(/^\/+/, '');
+  const i = armazenado.indexOf('/lotes/');
+  return i >= 0 ? armazenado.slice(i + 1) : armazenado;
+}
+
+export function baseDasFotos(): string {
+  const r2 = process.env.R2_PUBLIC_URL?.trim().replace(/\/$/, '');
+  if (r2) return r2;
+  const api = process.env.API_PUBLIC_URL ?? `http://localhost:${process.env.API_PORT ?? 3001}`;
+  return `${api.replace(/\/$/, '')}/uploads`;
+}
+
+export function urlDaFoto(armazenado: string): string {
+  const chave = chaveDaFoto(armazenado);
+  return /^https?:\/\//.test(chave) ? chave : `${baseDasFotos()}/${chave}`;
+}
+
+/**
  * Guarda as fotos dos lotes no Cloudflare R2 (API compatível com S3).
  * Sem as variáveis do R2, em desenvolvimento, grava em apps/api/uploads.
  */
@@ -25,14 +48,20 @@ export class ArmazenamentoService {
       if (emProducao()) throw new Error('Variáveis do R2 não definidas');
       return null;
     }
+    // Erro comum: usar o endpoint S3 (privado) como endereço público. O navegador recebe 400/403.
+    if (/r2\.cloudflarestorage\.com/.test(R2_PUBLIC_URL) || !R2_PUBLIC_URL.startsWith('https://')) {
+      this.logger.error(
+        'R2_PUBLIC_URL precisa ser o endereço público do bucket (https://pub-xxxx.r2.dev ou um domínio seu), ' +
+          'não o endpoint r2.cloudflarestorage.com. Sem isso as fotos ficam quebradas.',
+      );
+    }
     return {
       cliente: new AwsClient({ accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY, service: 's3', region: 'auto' }),
       endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com/${R2_BUCKET}`,
-      publico: R2_PUBLIC_URL.replace(/\/$/, ''),
     };
   }
 
-  /** Salva a imagem e devolve a URL pública. */
+  /** Salva a imagem e devolve a chave para guardar no banco (a URL sai de `urlDaFoto`). */
   async salvarImagem(pasta: string, conteudo: Buffer, tipo: string): Promise<string> {
     const nome = `${pasta}/${Date.now()}-${randomBytes(6).toString('hex')}.${EXTENSAO[tipo] ?? 'bin'}`;
     if (this.r2) {
@@ -45,26 +74,27 @@ export class ArmazenamentoService {
         this.logger.error(`R2 recusou o upload (${res.status}): ${await res.text().catch(() => '')}`);
         throw new Error('Falha ao salvar a foto');
       }
-      return `${this.r2.publico}/${nome}`;
+      return nome;
     }
     const destino = path.join(PASTA_UPLOADS_LOCAL, nome);
     await mkdir(path.dirname(destino), { recursive: true });
     await writeFile(destino, conteudo);
-    const base = process.env.API_PUBLIC_URL ?? `http://localhost:${process.env.API_PORT ?? 3001}`;
-    return `${base}/uploads/${nome}`;
+    return nome;
   }
 
-  async remover(url: string): Promise<void> {
+  async remover(armazenado: string): Promise<void> {
+    const nome = chaveDaFoto(armazenado);
+    if (!nome.startsWith('lotes/')) return;
     try {
-      if (this.r2 && url.startsWith(this.r2.publico)) {
-        const nome = url.slice(this.r2.publico.length + 1);
+      if (this.r2) {
         await this.r2.cliente.fetch(`${this.r2.endpoint}/${nome}`, { method: 'DELETE' });
-      } else if (url.includes('/uploads/')) {
-        await unlink(path.join(PASTA_UPLOADS_LOCAL, url.split('/uploads/')[1]));
+      } else {
+        await unlink(path.join(PASTA_UPLOADS_LOCAL, nome));
       }
     } catch (e) {
       // Foto órfã no armazenamento não quebra nada; só registra.
-      this.logger.warn(`Não foi possível remover ${url}: ${String(e)}`);
+      this.logger.warn(`Não foi possível remover ${nome}: ${String(e)}`);
     }
   }
+
 }

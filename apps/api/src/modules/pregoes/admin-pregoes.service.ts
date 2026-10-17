@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { planejarSlots, type PregaoAdminDto, type PregaoEntrada } from '@mascate/shared';
 import type { Prisma } from '@mascate/db';
 import { PrismaService } from '../../prisma/prisma.service';
+import { urlDaFoto } from '../arquivos/armazenamento.service';
 import { CACHE_PROXIMOS, CachePublicoService } from '../cache/cache-publico.service';
 import { MotorPregaoService } from './motor.service';
 
@@ -131,7 +132,7 @@ export class AdminPregoesService {
         subcategoria: x.subcategoria?.nome ?? null,
         vendedorId: x.vendedor.id,
         vendedor: x.vendedor.nomeFantasia ?? x.vendedor.razaoSocial,
-        foto: x.fotos[0]?.url ?? null,
+        foto: x.fotos[0] ? urlDaFoto(x.fotos[0].url) : null,
         vezesEmPregao: x._count.slots,
       })),
     );

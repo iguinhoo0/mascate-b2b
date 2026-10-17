@@ -26,12 +26,26 @@ export async function chamarApi<T>(caminho: string, opcoes: { method?: string; b
     throw new ErroApi(0, { mensagem: 'Sem conexão com o servidor. Confira sua internet e tente de novo.' });
   }
   const dados = await res.json().catch(() => null);
+  if (res.status === 401) sessaoExpirou();
   if (!res.ok) {
     const mensagem =
       dados && typeof dados.mensagem === 'string' ? dados.mensagem : 'Algo deu errado. Tente de novo.';
     throw new ErroApi(res.status, { ...(dados ?? {}), mensagem });
   }
   return dados as T;
+}
+
+/** Telas que exigem login. Fora delas um 401 é normal (ex.: a home conferindo se há sessão). */
+const AREA_LOGADA = /^\/(admin|pregoes|sala|meus-interesses)(\/|$)/;
+let redirecionando = false;
+
+/** Sessão vencida ou derrubada: volta para o login, guardando a página para retornar depois. */
+export function sessaoExpirou() {
+  if (typeof window === 'undefined' || redirecionando) return;
+  const { pathname, search } = window.location;
+  if (!AREA_LOGADA.test(pathname)) return;
+  redirecionando = true;
+  window.location.replace(`/login?expirou=1&volta=${encodeURIComponent(pathname + search)}`);
 }
 
 export const soDigitos = (v: string) => v.replace(/\D/g, '');

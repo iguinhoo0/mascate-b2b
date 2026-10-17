@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { formatarCentavos, type ConviteDto, type MeuInteresseDto, type PregaoResumoDto } from '@mascate/shared';
 import { chamarApi } from '@/lib/cliente';
 import { dia, hora } from '@/lib/tempo';
+import { CarregandoTela } from '@/components/Carregando';
 
 const fmtInt = new Intl.NumberFormat('pt-BR');
 const situacao: Record<MeuInteresseDto['situacao'], { rotulo: string; cor: string }> = {
@@ -84,7 +85,7 @@ export function MeusInteresses() {
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 py-8 md:px-8">
       <h1 className="text-[32px] md:text-[38px]">Meus interesses</h1>
       <p className="text-grafite">Quando o vendedor aceitar, ele entra em contato pelo WhatsApp ou e-mail do seu cadastro.</p>
-      {!lista && <p className="text-cinza">Carregando…</p>}
+      {!lista && <CarregandoTela />}
       {lista?.length === 0 && (
         <div className="rounded-[14px] border-[3px] border-preto p-6">
           <p className="font-bold">Você ainda não demonstrou interesse em nenhum lote.</p>

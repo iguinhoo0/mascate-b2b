@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AcoesCabecalho } from '@/components/AcoesCabecalho';
 import { Contagem } from '@/components/Contagem';
 import { Wordmark } from '@/components/Wordmark';
 import { buscarPregaoPublico } from '@/lib/api';
@@ -37,9 +38,8 @@ export default async function PregaoPublico({ params }: Props) {
       <header className="border-b-2 border-preto bg-amarelo">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-4 md:px-8">
           <Wordmark />
-          <nav className="flex items-center gap-5 text-[15px] font-bold">
-            <Link href="/login" className="no-underline">Entrar</Link>
-            <Link href="/cadastro" className="hidden rounded-[10px] bg-preto px-5 py-3 text-amarelo no-underline sm:inline">CADASTRAR EMPRESA</Link>
+          <nav aria-label="Principal">
+            <AcoesCabecalho />
           </nav>
         </div>
       </header>
@@ -78,9 +78,9 @@ export default async function PregaoPublico({ params }: Props) {
           </div>
           <ul className="flex flex-col gap-2">
             {p.itens.map((i) => (
-              <li key={`${i.nome}-${i.subcategoria ?? ''}`} className="flex justify-between gap-3 rounded-lg bg-grafite px-3 py-2.5 text-[15px] font-bold">
-                <span>{i.nome}</span>
-                {i.subcategoria && <span className="shrink-0 text-xs text-amarelo">{i.subcategoria}</span>}
+              <li key={`${i.nome}-${i.subcategoria ?? ''}`} className="flex items-center justify-between gap-3 rounded-lg bg-grafite px-3 py-2.5 text-[15px] font-bold">
+                <span className="min-w-0">{i.nome}</span>
+                {i.subcategoria && <span className="max-w-[45%] shrink-0 text-right text-xs leading-tight text-amarelo">{i.subcategoria}</span>}
               </li>
             ))}
           </ul>

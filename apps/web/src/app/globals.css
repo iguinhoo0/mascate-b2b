@@ -41,3 +41,20 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   .rl-blink, .rl-band { animation: none; }
 }
+
+/* Tailwind 4 deixa o botão com cursor padrão: tudo que é clicável mostra a mãozinha. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  select,
+  summary,
+  input[type='checkbox'],
+  input[type='radio'],
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}

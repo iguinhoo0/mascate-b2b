@@ -5,6 +5,7 @@ import type { PregaoAdminDto } from '@mascate/shared';
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
 import { MontarPregao } from '../MontarPregao';
+import { CarregandoTela } from '@/components/Carregando';
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -18,6 +19,6 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   }, [id]);
 
   if (erro) return <AvisoErro>{erro}</AvisoErro>;
-  if (!pregao) return <p className="text-cinza">Carregando…</p>;
+  if (!pregao) return <CarregandoTela />;
   return <MontarPregao key={pregao.id} pregao={pregao} />;
 }

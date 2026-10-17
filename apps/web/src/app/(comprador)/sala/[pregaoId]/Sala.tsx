@@ -15,6 +15,7 @@ import { AvisoErro } from '@/components/Campo';
 import { API_URL } from '@/lib/api';
 import { ErroApi, chamarApi } from '@/lib/cliente';
 import { contagem, dia, hora } from '@/lib/tempo';
+import { CarregandoTela } from '@/components/Carregando';
 
 const fmtInt = new Intl.NumberFormat('pt-BR');
 const mesAno = (v: string) => {
@@ -124,7 +125,7 @@ export function Sala({ pregaoId }: { pregaoId: string }) {
       </main>
     );
   }
-  if (!estado) return <main className="p-8 text-cinza">Carregando a sala…</main>;
+  if (!estado) return <CarregandoTela rotulo="Carregando a sala" />;
 
   const lote = estado.lote;
   const aoVivo = (estado.status === 'ao_vivo' || estado.status === 'repescagem') && !!lote;

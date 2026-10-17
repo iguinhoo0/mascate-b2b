@@ -122,7 +122,7 @@ Entidades do MVP. Valores em dinheiro são guardados em centavos (inteiro) para 
 | Empresa | cnpj (único), razão social, nome fantasia, CNAE, cidade, UF, porte, papel (comprador ou vendedor), status (pendente, aprovada, recusada), WhatsApp, disposição a pagar (só vendedor) | Vendedores são cadastrados por Igor |
 | Usuario | empresa, nome, e-mail (único), papel (comprador ou admin), último login | Só compradores e admin têm usuário |
 | CodigoLogin | e-mail, hash do código, expira em, tentativas, usado em | Código nunca é guardado em texto puro |
-| Sessao | usuário, expira em | Sessão de 30 dias em cookie httpOnly |
+| Sessao | usuário, expira em | Sessão de 15 dias (admin: 7) em cookie httpOnly |
 | Subcategoria | nome, slug | As 12 subcategorias de Alimentos |
 | CompradorSubcategoria | empresa, subcategoria | O que cada comprador segue |
 | Lote | vendedor, subcategoria, nome, descrição, preço unitário, unidade, quantidade total, quantidade mínima, pagamento, frete, cidade/UF de origem, disponibilidade, validade, conservação, registro sanitário, marca do produto, status | Valor total = preço × quantidade, calculado |
@@ -141,7 +141,7 @@ Login sem senha, com código de 6 dígitos enviado por e-mail. Implementação p
 1. O usuário informa o e-mail.
 2. Se o e-mail existir, a API gera o código, guarda só o hash com validade de 10 minutos e envia pelo Resend. Se não existir, a resposta é a mesma, para não revelar quais e-mails estão cadastrados.
 3. O usuário digita o código; a API compara com o hash.
-4. Código certo: cria a sessão de 30 dias em cookie httpOnly, secure e SameSite. O código é marcado como usado.
+4. Código certo: cria a sessão de 15 dias (admin: 7) em cookie httpOnly, secure e SameSite. O código é marcado como usado.
 
 **Proteções**
 

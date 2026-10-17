@@ -10,7 +10,7 @@ export const LIMITES_LOGIN = {
   /** Depois de N códigos queimados (todas as tentativas erradas) em 24h, o e-mail trava por 24h. */
   codigosQueimadosParaTravar: 3,
   travaHoras: 24,
-  sessaoDiasComprador: 30,
+  sessaoDiasComprador: 15,
   sessaoDiasAdmin: 7,
 } as const;
 

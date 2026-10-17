@@ -20,6 +20,7 @@ import {
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
 import { API_URL } from '@/lib/api';
+import { Spinner } from '@/components/Carregando';
 
 type Erros = Record<string, string | undefined>;
 const fmtInt = new Intl.NumberFormat('pt-BR');
@@ -183,10 +184,10 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
         <h1 className="text-[34px]">{lote ? 'Editar lote' : 'Novo lote'}</h1>
         <div className="flex flex-wrap gap-2">
           <button type="button" disabled={!!salvando} onClick={() => void salvar('rascunho')} className={`${botao} bg-white`}>
-            {salvando === 'rascunho' ? 'Salvando…' : 'Salvar rascunho'}
+            {salvando === 'rascunho' ? <><Spinner className="mr-2" />Salvando</> : 'Salvar rascunho'}
           </button>
           <button type="button" disabled={!!salvando} onClick={() => void salvar('aprovado')} className={`${botao} bg-laranja`}>
-            {salvando === 'aprovado' ? 'Salvando…' : 'Salvar e aprovar'}
+            {salvando === 'aprovado' ? <><Spinner className="mr-2" />Salvando</> : 'Salvar e aprovar'}
           </button>
           {lote && lote.status !== 'arquivado' && (
             <button type="button" disabled={!!salvando} onClick={() => void salvar('arquivado')} className={`${botao} border-transparent bg-white underline`}>

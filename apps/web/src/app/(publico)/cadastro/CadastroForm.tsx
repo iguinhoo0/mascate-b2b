@@ -7,6 +7,7 @@ import { PORTES, type CategoriaDto, type CnpjConsultaDto } from '@mascate/shared
 import { AvisoErro, Campo, Check } from '@/components/Campo';
 import { ErroApi, chamarApi, limparCnpjDigitado, mascaraCnpj, mascaraTelefone, soDigitos } from '@/lib/cliente';
 import { lerOrigem } from '@/lib/origem';
+import { CarregandoTela, Spinner } from '@/components/Carregando';
 
 type Erros = Record<string, string | undefined>;
 
@@ -138,7 +139,7 @@ export function CadastroForm() {
           }}
         />
 
-        {consultando && <p className="text-sm font-semibold text-cinza">Consultando a Receita…</p>}
+        {consultando && <CarregandoTela rotulo="Consultando a Receita" />}
 
         {empresa && (
           <div className="grid grid-cols-2 gap-3.5 rounded-[14px] border border-preto p-[18px]">
@@ -264,7 +265,7 @@ export function CadastroForm() {
           aos pregões.
         </p>
         <button type="submit" disabled={enviando} className={`${botaoPrimario} md:w-56`}>
-          {enviando ? 'Enviando…' : 'Enviar cadastro'}
+          {enviando ? <><Spinner className="mr-2" />Enviando</> : 'Enviar cadastro'}
         </button>
       </div>
     </form>

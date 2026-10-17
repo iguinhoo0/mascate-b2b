@@ -3,6 +3,12 @@ import { cookies } from 'next/headers';
 import type { UsuarioSessaoDto } from '@mascate/shared';
 import { API_URL } from './api';
 
+/** Destino quando não há usuário: com cookie vencido avisa que a sessão terminou. */
+export async function rotaDeLogin(caminho: string): Promise<string> {
+  const temCookie = (await cookies()).has('mascate_sessao');
+  return temCookie ? `/login?expirou=1&volta=${encodeURIComponent(caminho)}` : '/login';
+}
+
 /** Usuário logado, consultando a API com o cookie da requisição (Server Components). */
 export async function usuarioAtual(): Promise<UsuarioSessaoDto | null> {
   const jar = await cookies();

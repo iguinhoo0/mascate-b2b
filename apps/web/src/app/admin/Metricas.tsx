@@ -6,6 +6,7 @@ import type { MetricasDto, Periodo } from '@mascate/shared';
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
 import { dia, hora } from '@/lib/tempo';
+import { CarregandoTela } from '@/components/Carregando';
 
 const cor: Record<string, string> = {
   atingida: 'text-[#1F7A3A]',
@@ -41,7 +42,7 @@ export function Metricas() {
         </div>
       </div>
       {erro && <AvisoErro>{erro}</AvisoErro>}
-      {!dados && !erro && <p className="text-cinza">Calculando…</p>}
+      {!dados && !erro && <CarregandoTela rotulo="Calculando" />}
       {dados && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

@@ -1,6 +1,7 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { slotNoPalco, type LoteCompradorDto, type SalaEstadoDto } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
+import { urlDaFoto } from '../arquivos/armazenamento.service';
 import type { UsuarioDaSessao } from '../auth/auth.service';
 import { validadeParaTexto } from '../lotes/lotes.mapper';
 
@@ -60,7 +61,7 @@ export function paraLoteCompradorDto(l: LoteComprador): LoteCompradorDto {
     categoria: l.categoria.nome,
     subcategoria: l.subcategoria?.nome ?? null,
     descricao: l.descricao,
-    fotos: l.fotos.map((f) => f.url),
+    fotos: l.fotos.map((f) => urlDaFoto(f.url)),
     precoUnitarioCentavos: l.precoUnitarioCentavos,
     unidade: l.unidade,
     quantidadeTotal: l.quantidadeTotal,

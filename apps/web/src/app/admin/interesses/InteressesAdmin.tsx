@@ -16,6 +16,7 @@ import { atualizarContagem } from '@/components/admin/MenuAdmin';
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
 import { dia, hora } from '@/lib/tempo';
+import { CarregandoTela, Spinner } from '@/components/Carregando';
 
 type Status = InteresseAdminDto['status'];
 const fmtInt = new Intl.NumberFormat('pt-BR');
@@ -70,7 +71,24 @@ function msgComprador(i: InteresseAdminDto) {
     : `Olá ${nome}! O vendedor do lote *${i.lote.nome}* não seguiu com esse lote desta vez. Fique de olho nos próximos pregões.`;
 }
 
-function Card({ i, onAtualizar }: { i: InteresseAdminDto; onAtualizar: (id: string, d: Record<string, unknown>) => void }) {
+function Card({ i, onAtualizar }: { i: InteresseAdminDto; onAtualizar: (id: string, d: Record<string, unknown>) => Promise<void> }) {
+  // Qual botão está salvando: mostra o spinner nele e trava os outros do card.
+  const [ocupado, setOcupado] = useState<string | null>(null);
+  async function acao(chave: string, dados: Record<string, unknown>) {
+    if (ocupado) return;
+    setOcupado(chave);
+    try {
+      await onAtualizar(i.id, dados);
+    } finally {
+      setOcupado(null);
+    }
+  }
+  const rotulo = (chave: string, texto: string) =>
+    ocupado === chave ? (
+      <span className="inline-flex items-center gap-2"><Spinner tamanho={16} />{texto}</span>
+    ) : (
+      texto
+    );
   const c = i.comprador;
   const v = i.vendedor;
   const atrasado = i.status === 'aguardando' && new Date(i.prazo).getTime() < Date.now();
@@ -119,18 +137,18 @@ function Card({ i, onAtualizar }: { i: InteresseAdminDto; onAtualizar: (id: stri
         )}
         <div className="flex flex-wrap items-end gap-2">
           {i.status === 'aguardando' && v.whatsapp && (
-            <a href={linkWhatsapp(v.whatsapp, msgVendedor(i))} target="_blank" rel="noreferrer" onClick={() => onAtualizar(i.id, { vendedorAvisado: true })} className={`${botao} bg-laranja text-preto`}>
+            <a href={linkWhatsapp(v.whatsapp, msgVendedor(i))} target="_blank" rel="noreferrer" onClick={() => void acao('avisado', { vendedorAvisado: true })} className={`${botao} bg-laranja text-preto`}>
               {i.vendedorAvisadoEm ? 'Avisar de novo no WhatsApp' : 'Avisar vendedor no WhatsApp'}
             </a>
           )}
           {i.status === 'aguardando' && (
             <>
-              <button type="button" onClick={() => onAtualizar(i.id, { status: 'aceito' })} className={`${botao} bg-white`}>Aceito</button>
-              <button type="button" onClick={() => onAtualizar(i.id, { status: 'recusado' })} className={`${botao} bg-white`}>Recusado</button>
+              <button type="button" disabled={!!ocupado} aria-busy={ocupado === 'aceito'} onClick={() => void acao('aceito', { status: 'aceito' })} className={`${botao} bg-white disabled:opacity-60`}>{rotulo('aceito', 'Aceito')}</button>
+              <button type="button" disabled={!!ocupado} aria-busy={ocupado === 'recusado'} onClick={() => void acao('recusado', { status: 'recusado' })} className={`${botao} bg-white disabled:opacity-60`}>{rotulo('recusado', 'Recusado')}</button>
             </>
           )}
           {i.status === 'aceito' && v.whatsapp && (
-            <a href={linkWhatsapp(v.whatsapp, msgContato(i))} target="_blank" rel="noreferrer" onClick={() => onAtualizar(i.id, { contatoEnviado: true })} className={`${botao} bg-preto text-amarelo`}>
+            <a href={linkWhatsapp(v.whatsapp, msgContato(i))} target="_blank" rel="noreferrer" onClick={() => void acao('contato', { contatoEnviado: true })} className={`${botao} bg-preto text-amarelo`}>
               {i.contatoEnviadoEm ? 'Contato enviado ✓ · enviar de novo' : 'Enviar contato do comprador ao vendedor'}
             </a>
           )}
@@ -142,14 +160,14 @@ function Card({ i, onAtualizar }: { i: InteresseAdminDto; onAtualizar: (id: stri
           {i.status === 'aceito' && (
             <div className="flex flex-col gap-1.5">
               <label htmlFor={`res-${i.id}`} className="text-[13px] font-bold">Resultado da venda</label>
-              <select id={`res-${i.id}`} value={i.resultadoVenda} onChange={(e) => onAtualizar(i.id, { resultadoVenda: e.target.value })} className="h-11 min-w-[200px] rounded-[10px] border-2 border-preto bg-white px-3">
+              <select id={`res-${i.id}`} value={i.resultadoVenda} disabled={!!ocupado} onChange={(e) => void acao('resultado', { resultadoVenda: e.target.value })} className="h-11 min-w-[200px] rounded-[10px] border-2 border-preto bg-white px-3">
                 {RESULTADOS_VENDA.map((r) => <option key={r} value={r}>{ROTULO_RESULTADO[r]}</option>)}
               </select>
             </div>
           )}
           {i.status !== 'aguardando' && (
-            <button type="button" onClick={() => onAtualizar(i.id, { status: 'aguardando' })} className={`${botao} border-transparent bg-white underline`}>
-              Voltar para aguardando
+            <button type="button" disabled={!!ocupado} aria-busy={ocupado === 'voltar'} onClick={() => void acao('voltar', { status: 'aguardando' })} className={`${botao} border-transparent bg-white underline disabled:opacity-60`}>
+              {rotulo('voltar', 'Voltar para aguardando')}
             </button>
           )}
         </div>
@@ -209,10 +227,10 @@ export function InteressesAdmin() {
         ))}
       </div>
       {erro && <AvisoErro>{erro}</AvisoErro>}
-      {!lista && !erro && <p className="text-cinza">Carregando…</p>}
+      {!lista && !erro && <CarregandoTela />}
       {lista?.length === 0 && <p className="text-cinza">Nada por aqui.</p>}
       <div className="flex flex-col gap-5">
-        {lista?.map((i) => <Card key={i.id} i={i} onAtualizar={(id, d) => void atualizar(id, d)} />)}
+        {lista?.map((i) => <Card key={i.id} i={i} onAtualizar={atualizar} />)}
       </div>
     </>
   );

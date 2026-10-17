@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import type { PregaoAdminDto } from '@mascate/shared';
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
+import { CarregandoTela } from '@/components/Carregando';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const cor: Record<PregaoAdminDto['status'], string> = {
@@ -39,7 +40,7 @@ export function PregoesLista() {
         </Link>
       </div>
       {erro && <AvisoErro>{erro}</AvisoErro>}
-      {!lista && !erro && <p className="text-cinza">Carregando…</p>}
+      {!lista && !erro && <CarregandoTela />}
       {lista?.length === 0 && <p className="text-cinza">Nenhum pregão ainda.</p>}
       <div className="flex flex-col gap-3">
         {lista?.map((p) => {

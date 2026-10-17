@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ROTULO_FRETE, formatarCentavos, type LoteAdminDto } from '@mascate/shared';
 import { AvisoErro } from '@/components/Campo';
 import { ErroApi, chamarApi } from '@/lib/cliente';
+import { CarregandoTela } from '@/components/Carregando';
 
 const fmtInt = new Intl.NumberFormat('pt-BR');
 const abas: { valor: LoteAdminDto['status'] | ''; rotulo: string }[] = [
@@ -47,7 +48,7 @@ export function LotesLista() {
         ))}
       </div>
       {erro && <AvisoErro>{erro}</AvisoErro>}
-      {!lotes && !erro && <p className="text-cinza">Carregando…</p>}
+      {!lotes && !erro && <CarregandoTela />}
       {lotes?.length === 0 && <p className="text-cinza">Nenhum lote aqui.</p>}
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
         {lotes?.map((l) => (

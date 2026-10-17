@@ -5,15 +5,16 @@ import { useEffect, useState } from 'react';
 import type { PregaoResumoDto, UsuarioSessaoDto } from '@mascate/shared';
 import { chamarApi } from '@/lib/cliente';
 import { contagem, dia, hora } from '@/lib/tempo';
+import { CarregandoTela } from '@/components/Carregando';
 
 function ListaItens({ pregao, todos }: { pregao: PregaoResumoDto; todos: boolean }) {
   const itens = todos ? pregao.itens : pregao.itens.slice(0, 8);
   return (
     <ul className="grid gap-x-8 sm:grid-cols-2">
       {itens.map((i) => (
-        <li key={i.nome} className="flex items-baseline justify-between gap-3 border-b border-cinza-claro py-2.5">
+        <li key={i.nome} className="flex items-center justify-between gap-3 border-b border-cinza-claro py-2.5">
           <span className="font-bold">{i.nome}</span>
-          {i.subcategoria && <span className="shrink-0 text-xs font-bold text-laranja-escuro">{i.subcategoria}</span>}
+          {i.subcategoria && <span className="max-w-[45%] shrink-0 text-right text-xs font-bold leading-tight text-laranja-escuro">{i.subcategoria}</span>}
         </li>
       ))}
     </ul>
@@ -42,7 +43,7 @@ export function ProximosPregoes({ usuario }: { usuario: UsuarioSessaoDto }) {
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-col gap-6 px-4 py-8 md:px-8">
       <h1 className="text-[32px] md:text-[38px]">Próximos pregões</h1>
-      {!pregoes && <p className="text-cinza">Carregando…</p>}
+      {!pregoes && <CarregandoTela />}
       {pregoes?.length === 0 && (
         <div className="rounded-[14px] border-[3px] border-preto p-6">
           <p className="font-bold">Nenhum pregão publicado agora.</p>
