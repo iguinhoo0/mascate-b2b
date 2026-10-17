@@ -85,13 +85,3 @@ export const registrarInteresseSchema = z.object({
   observacao: z.string().trim().max(280).optional(),
 });
 export type RegistrarInteresse = z.infer<typeof registrarInteresseSchema>;
-
-/** "Avise-me desta categoria". */
-export const avisoCategoriaSchema = z.object({
-  categoriaId: z.string().min(1).max(40),
-  cnpj: cnpjSchema,
-  whatsapp: whatsappSchema,
-  nome: z.string().trim().max(120).optional(),
-  origem: origemSchema,
-});
-export type AvisoCategoriaEntrada = z.infer<typeof avisoCategoriaSchema>;

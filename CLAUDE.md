@@ -27,7 +27,8 @@ Referência visual de cada tela: `docs/mockups/` (abra o HTML no navegador).
 - O papel admin só vale para o e-mail de `ADMIN_EMAIL`. Rotas admin sempre com `SessaoGuard` + `@Papeis('admin')`.
 - Rota nova que recebe dado de fora: schema Zod com limites máximos e, se for sensível, `@Throttle` (ver `common/limites.ts`).
 - Mudou algo que aparece em `/pregoes/proximos` ou em `/p/<id>`? Invalide `CACHE_PROXIMOS` (limpa as duas).
-- A página pública `/p/<id>` e o Avise-me seguem as mesmas regras da lista prévia: nada de preço, condições ou vendedor.
+- A página pública `/p/<id>` segue as regras da lista prévia: nada de preço, condições ou vendedor.
+- Todo comprador se cadastra (CNPJ conferido). Não guarde contato de quem não se cadastrou.
 
 ## Escopo do MVP
 - Únicos usuários com login: compradores e o admin. Vendedores não acessam; o admin

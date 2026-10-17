@@ -40,7 +40,7 @@ export function guardarOrigem(busca: string) {
   }
 }
 
-/** Campos para mandar no cadastro e no avise-me. */
+/** Campos para mandar no cadastro. */
 export function lerOrigem(): { origem?: string; convite?: string } {
   const o = ler();
   return o ? { origem: o.origem, convite: o.convite } : {};

@@ -115,9 +115,9 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
   primeiro toque por 30 dias e manda no cadastro. Origem inválida vira vazia (não trava o cadastro).
   Métricas mostram o funil por origem: cadastros, aprovados, foram a um pregão, deram interesse.
   "Copiar lista para WhatsApp" já usa `/p/<id>?origem=whatsapp-lista`.
-- **Avise-me desta categoria**: CNPJ + WhatsApp (+ nome opcional), sem cadastro. Um registro por CNPJ e
-  categoria (repetir só atualiza o WhatsApp). Resposta sempre `{ok:true}`. Lista no admin em
-  Empresas → Avise-me, com "copiar contatos". Apagado depois de 365 dias.
+- **Todo comprador se cadastra**, venha de onde vier (campanha, convite, página do pregão). Não existe lista
+  de "avise-me" sem cadastro: as categorias escolhidas no cadastro são o aviso. Para chamar antes de um
+  pregão, Empresas → Compradores filtra por categoria e copia os contatos dos aprovados.
 - **Convite do comprador**: comprador aprovado tem um link `/cadastro?convite=<código>` em Meus interesses.
   O cadastro guarda `indicadoPorId` e origem `convite-<código>`; nas métricas os convites somam numa linha só.
   Código inválido é ignorado em silêncio. Sem recompensa por indicação no MVP.

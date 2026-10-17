@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { AviseMe } from '@/components/AviseMe';
 import { Contagem } from '@/components/Contagem';
 import { Wordmark } from '@/components/Wordmark';
 import { buscarPregaoPublico } from '@/lib/api';
@@ -61,7 +60,7 @@ export default async function PregaoPublico({ params }: Props) {
           {aoVivo ? (
             <Link href={`/sala/${p.id}`} className="rounded-xl bg-amarelo py-4 text-center font-display text-2xl text-preto no-underline">ENTRAR NA SALA →</Link>
           ) : encerrado ? (
-            <p className="text-[#CCC]">Este pregão já terminou. Deixe seu WhatsApp no Avise-me e chamamos você no próximo.</p>
+            <p className="text-[#CCC]">Este pregão já terminou. Cadastre a empresa e avisamos pelo WhatsApp do próximo pregão de {p.categoria}.</p>
           ) : (
             <div className="flex flex-col gap-1">
               <span className="text-sm font-extrabold text-amarelo">COMEÇA EM</span>
@@ -88,9 +87,8 @@ export default async function PregaoPublico({ params }: Props) {
         </section>
 
         <div className="flex flex-col gap-6">
-          {!encerrado && (
-            <section className="flex flex-col gap-4 rounded-[18px] bg-amarelo p-6">
-              <h2 className="text-2xl leading-tight">Para entrar na sala, cadastre a empresa</h2>
+          <section className="flex flex-col gap-4 rounded-[18px] bg-amarelo p-6">
+              <h2 className="text-2xl leading-tight">{encerrado ? 'Não perca o próximo' : 'Para entrar na sala, cadastre a empresa'}</h2>
               <ul className="flex list-disc flex-col gap-1.5 pl-5">
                 <li>Gratuito, só para empresas com CNPJ ativo</li>
                 <li>Um lote por vez, com preço, quantidade, pagamento e frete</li>
@@ -98,9 +96,7 @@ export default async function PregaoPublico({ params }: Props) {
               </ul>
               <Link href="/cadastro" className="rounded-xl bg-preto py-4 text-center font-display text-amarelo no-underline shadow-[5px_5px_0_#FF5A1F]">CADASTRAR MINHA EMPRESA</Link>
               <p className="text-sm">Já tem cadastro? <Link href="/login" className="font-bold">Entrar</Link></p>
-            </section>
-          )}
-          <AviseMe categorias={[{ id: p.categoriaId, nome: p.categoria }]} />
+          </section>
         </div>
       </main>
     </div>

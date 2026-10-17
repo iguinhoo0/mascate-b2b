@@ -5,14 +5,13 @@ import {
   formatarCnpj,
   formatarTelefone,
   linkWhatsapp,
-  type AvisoAdminDto,
   type EmpresaAdminDto,
 } from '@mascate/shared';
 import { AvisoErro, Campo } from '@/components/Campo';
 import { atualizarContagem } from '@/components/admin/MenuAdmin';
 import { ErroApi, chamarApi, mascaraCnpj, mascaraTelefone } from '@/lib/cliente';
 
-type Aba = 'comprador' | 'vendedor' | 'avisos';
+type Aba = 'comprador' | 'vendedor';
 
 const fmtData = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -203,96 +202,15 @@ function LinhaVendedor({ e, onAtualizar }: { e: EmpresaAdminDto; onAtualizar: (i
   );
 }
 
-function Avisos() {
-  const [lista, setLista] = useState<AvisoAdminDto[] | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
-  const [categoria, setCategoria] = useState('');
-  const [esconderCadastrados, setEsconderCadastrados] = useState(true);
-  const [aviso, setAviso] = useState<string | null>(null);
-
-  useEffect(() => {
-    chamarApi<AvisoAdminDto[]>('/admin/avisos').then(setLista).catch((e) => setErro(e instanceof ErroApi ? e.message : 'Erro ao carregar.'));
-  }, []);
-
-  if (erro) return <AvisoErro>{erro}</AvisoErro>;
-  if (!lista) return <p className="text-cinza">Carregando…</p>;
-
-  const categorias = [...new Set(lista.map((a) => a.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const filtrada = lista.filter((a) => (!categoria || a.categoria === categoria) && (!esconderCadastrados || !a.jaCadastrado));
-
-  async function copiar() {
-    const linhas = filtrada.map((a) => [a.nome ?? '', formatarTelefone(a.whatsapp), formatarCnpj(a.cnpj), a.categoria].join(';'));
-    await navigator.clipboard.writeText(['nome;whatsapp;cnpj;categoria', ...linhas].join('\n'));
-    setAviso(`${filtrada.length} contatos copiados (separados por ;). Cole numa planilha ou na lista de transmissão.`);
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-cinza">
-        Quem pediu &quot;Avise-me&quot; na página inicial ou na página de um pregão. Chame antes de publicar o pregão da categoria.
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoria" className="min-h-11 rounded-[10px] border-2 border-preto bg-white px-3 text-sm font-bold">
-          <option value="">Todas as categorias</option>
-          {categorias.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
-        <label className="flex items-center gap-2 text-sm font-bold">
-          <input type="checkbox" checked={esconderCadastrados} onChange={(e) => setEsconderCadastrados(e.target.checked)} className="h-5 w-5 accent-laranja" />
-          Esconder quem já se cadastrou
-        </label>
-        <button type="button" onClick={() => void copiar()} disabled={!filtrada.length} className={`${botao} bg-amarelo disabled:opacity-40`}>
-          Copiar {filtrada.length} contatos
-        </button>
-      </div>
-      {aviso && <p role="status" className="text-sm font-bold">{aviso}</p>}
-      {filtrada.length === 0 ? (
-        <p className="text-cinza">Ninguém na lista{categoria ? ` de ${categoria}` : ''} ainda.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-[14px] border-[3px] border-preto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead>
-              <tr className="bg-preto text-xs font-extrabold tracking-[0.04em] text-white">
-                <th className="px-4 py-3">CATEGORIA</th>
-                <th className="px-4 py-3">NOME</th>
-                <th className="px-4 py-3">CNPJ</th>
-                <th className="px-4 py-3">WHATSAPP</th>
-                <th className="px-4 py-3">ORIGEM</th>
-                <th className="px-4 py-3">PEDIU EM</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtrada.map((a) => (
-                <tr key={a.id} className="border-b border-cinza-claro last:border-0">
-                  <td className="px-4 py-3 font-bold">{a.categoria}</td>
-                  <td className="px-4 py-3">{a.nome ?? '—'}{a.jaCadastrado && <span className="ml-2 rounded-full bg-preto px-2 py-0.5 text-[11px] font-extrabold text-amarelo">CADASTRADO</span>}</td>
-                  <td className="px-4 py-3">{formatarCnpj(a.cnpj)}</td>
-                  <td className="px-4 py-3">
-                    <a href={linkWhatsapp(a.whatsapp, `Olá${a.nome ? ` ${a.nome.split(' ')[0]}` : ''}! Você pediu para ser avisado dos pregões de ${a.categoria} no Mascate B2B.`)} target="_blank" rel="noreferrer">
-                      {formatarTelefone(a.whatsapp)}
-                    </a>
-                  </td>
-                  <td className="px-4 py-3">{a.origem ?? 'direto'}</td>
-                  <td className="px-4 py-3">{fmtData.format(new Date(a.criadoEm))}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function EmpresasAdmin() {
   const [aba, setAba] = useState<Aba>('comprador');
   const [lista, setLista] = useState<EmpresaAdminDto[] | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [novoVendedor, setNovoVendedor] = useState(false);
+  const [categoria, setCategoria] = useState('');
+  const [aviso, setAviso] = useState<string | null>(null);
 
   const carregar = useCallback(async (papel: Aba) => {
-    if (papel === 'avisos') return;
     setLista(null);
     setErro(null);
     try {
@@ -316,6 +234,21 @@ export function EmpresasAdmin() {
     }
   }
 
+  const categoriasCompradores = [...new Set((aba === 'comprador' ? lista ?? [] : []).flatMap((e) => e.categorias))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const compradores = (lista ?? []).filter((e) => !categoria || e.categorias.includes(categoria));
+
+  /** Contatos dos aprovados da categoria, para chamar antes do pregão (lista de transmissão ou planilha). */
+  async function copiarContatos() {
+    const aprovados = compradores.filter((e) => e.status === 'aprovada' && e.whatsapp);
+    const linhas = aprovados.map((e) => [e.contatoNome ?? '', formatarTelefone(e.whatsapp!), e.contatoEmail ?? '', e.nomeFantasia ?? e.razaoSocial].join(';'));
+    try {
+      await navigator.clipboard.writeText(['nome;whatsapp;email;empresa', ...linhas].join('\n'));
+      setAviso(`${aprovados.length} contatos de compradores aprovados copiados (separados por ;).`);
+    } catch {
+      setAviso('O navegador não deixou copiar. Tente de novo com a aba em foco.');
+    }
+  }
+
   const pendentes = aba === 'comprador' ? (lista?.filter((e) => e.status === 'pendente').length ?? 0) : 0;
 
   return (
@@ -329,7 +262,7 @@ export function EmpresasAdmin() {
         )}
       </div>
       <div role="tablist" aria-label="Tipo" className="flex flex-wrap gap-2">
-        {(['comprador', 'vendedor', 'avisos'] as const).map((t) => (
+        {(['comprador', 'vendedor'] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -338,19 +271,32 @@ export function EmpresasAdmin() {
             onClick={() => setAba(t)}
             className={`min-h-10 rounded-full px-4 text-sm font-bold ${aba === t ? 'bg-preto text-amarelo' : 'border-2 border-preto bg-white'}`}
           >
-            {t === 'comprador' ? `Compradores${pendentes ? ` · ${pendentes} aguardando` : ''}` : t === 'vendedor' ? 'Vendedores' : 'Avise-me'}
+            {t === 'comprador' ? `Compradores${pendentes ? ` · ${pendentes} aguardando` : ''}` : 'Vendedores'}
           </button>
         ))}
       </div>
 
       {erro && <AvisoErro>{erro}</AvisoErro>}
-      {aba !== 'avisos' && !lista && !erro && <p className="text-cinza">Carregando…</p>}
-      {aba === 'avisos' && <Avisos />}
+      {!lista && !erro && <p className="text-cinza">Carregando…</p>}
 
       {aba === 'comprador' && lista && (
         <div className="flex flex-col gap-5">
+          {lista.length > 0 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoria" className="min-h-11 rounded-[10px] border-2 border-preto bg-white px-3 text-sm font-bold">
+                <option value="">Todas as categorias</option>
+                {categoriasCompradores.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <button type="button" onClick={() => void copiarContatos()} className={`${botao} bg-amarelo`}>
+                Copiar contatos dos aprovados{categoria ? ` de ${categoria}` : ''}
+              </button>
+              {aviso && <span role="status" className="text-sm font-bold">{aviso}</span>}
+            </div>
+          )}
           {lista.length === 0 && <p className="text-cinza">Nenhum comprador cadastrado ainda.</p>}
-          {lista.map((e) => (
+          {compradores.map((e) => (
             <CardComprador key={e.id} e={e} onMudar={(id, status) => void atualizar(id, { status })} />
           ))}
         </div>

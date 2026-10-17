@@ -100,16 +100,6 @@ export interface MetricasDto {
   origens: OrigemMetricaDto[];
 }
 
-export interface AvisoAdminDto {
-  id: string;
-  categoria: string;
-  cnpj: string;
-  nome: string | null;
-  whatsapp: string;
-  origem: string | null;
-  criadoEm: string;
-  jaCadastrado: boolean;
-}
 
 export function mediana(valores: number[]): number | null {
   if (!valores.length) return null;
