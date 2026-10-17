@@ -15,7 +15,8 @@
     "db:migrate": "pnpm --filter @mascate/db run migrate",
     "db:deploy": "pnpm --filter @mascate/db run migrate:deploy",
     "db:seed": "pnpm --filter @mascate/db run seed",
-    "db:studio": "pnpm --filter @mascate/db run studio"
+    "db:studio": "pnpm --filter @mascate/db run studio",
+    "db:teste": "pnpm --filter @mascate/db run teste"
   },
   "devDependencies": {
     "turbo": "^2.11.8"

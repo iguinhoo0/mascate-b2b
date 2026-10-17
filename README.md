@@ -13,6 +13,7 @@ cp .env.example .env        # preencha DATABASE_URL e DIRECT_URL (Neon) e ADMIN_
 pnpm db:generate
 pnpm db:migrate --name init # primeira vez: cria as tabelas
 pnpm db:seed                # categorias, subcategorias e o usuário admin
+pnpm db:teste --email seu+comprador@gmail.com   # comprador aprovado e vendedor com 5 lotes (só para testes; --remover apaga)
 pnpm dev                    # web em http://localhost:3000 e API em http://localhost:3001
 ```
 

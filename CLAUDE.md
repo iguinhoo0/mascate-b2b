@@ -51,6 +51,7 @@ Referência visual de cada tela: `docs/mockups/` (abra o HTML no navegador).
 - `pnpm dev` — web (3000) e API (3001)
 - `pnpm build` / `pnpm typecheck` / `pnpm test`
 - `pnpm db:migrate` (cria migration em dev) / `pnpm db:deploy` / `pnpm db:seed` / `pnpm db:studio`
+- `pnpm db:teste --email <e-mail>` cria comprador e vendedor de teste; `pnpm db:teste --remover` apaga
 
 ## Convenções
 - Código, tabelas e rotas em português do domínio (lote, pregão, interesse); termos
