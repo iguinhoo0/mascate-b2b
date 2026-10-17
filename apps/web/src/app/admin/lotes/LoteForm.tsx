@@ -9,6 +9,7 @@ import {
   ROTULO_CONSERVACAO,
   ROTULO_FRETE,
   alertasAnonimato,
+  descreverMinimo,
   formatarCentavos,
   lerReaisEmCentavos,
   precoLeadCentavos,
@@ -64,7 +65,9 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
   const [preco, setPreco] = useState(lote ? formatarCentavos(lote.precoUnitarioCentavos) : '');
   const [unidade, setUnidade] = useState(lote?.unidade ?? '');
   const [qtdTotal, setQtdTotal] = useState(lote ? fmtInt.format(lote.quantidadeTotal) : '');
-  const [qtdMin, setQtdMin] = useState(lote ? fmtInt.format(lote.quantidadeMinima) : '');
+  const [tipoMinimo, setTipoMinimo] = useState<'quantidade' | 'valor'>(lote?.tipoMinimo ?? 'quantidade');
+  const [qtdMin, setQtdMin] = useState(lote?.quantidadeMinima ? fmtInt.format(lote.quantidadeMinima) : '');
+  const [valorMin, setValorMin] = useState(lote?.valorMinimoCentavos ? formatarCentavos(lote.valorMinimoCentavos) : '');
   const [pagamento, setPagamento] = useState(lote?.formasPagamento.join(' · ') ?? '');
   const [frete, setFrete] = useState<(typeof FRETES)[number]>(lote?.frete ?? 'FOB');
   const [cidade, setCidade] = useState(lote?.cidadeOrigem ?? '');
@@ -93,6 +96,7 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
   const precoCentavos = lerReaisEmCentavos(preco);
   const total = lerInteiro(qtdTotal);
   const minimo = lerInteiro(qtdMin);
+  const valorMinimo = lerReaisEmCentavos(valorMin);
   const valorTotal = precoCentavos && total ? precoCentavos * total : null;
   const alertas = useMemo(
     () => alertasAnonimato(`${nome}\n${descricao}\n${marca}`, [vendedor?.razaoSocial, vendedor?.nomeFantasia]),
@@ -131,7 +135,9 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
       precoUnitarioCentavos: precoCentavos ?? 0,
       unidade,
       quantidadeTotal: total ?? 0,
-      quantidadeMinima: minimo ?? 0,
+      tipoMinimo,
+      quantidadeMinima: tipoMinimo === 'quantidade' ? minimo : null,
+      valorMinimoCentavos: tipoMinimo === 'valor' ? valorMinimo : null,
       formasPagamento: pagamento.split(/\s*·\s*|\n/).map((s) => s.trim()).filter(Boolean),
       frete,
       cidadeOrigem: cidade,
@@ -283,9 +289,33 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
             <Linha id="qtdt" rotulo="Quantidade do lote" erro={erros.quantidadeTotal}>
               <input id="qtdt" inputMode="numeric" value={qtdTotal} onChange={(e) => setQtdTotal(lerInteiro(e.target.value) ? fmtInt.format(lerInteiro(e.target.value)!) : '')} className={entrada} />
             </Linha>
-            <Linha id="min" rotulo="Pedido mínimo" erro={erros.quantidadeMinima}>
-              <input id="min" inputMode="numeric" value={qtdMin} onChange={(e) => setQtdMin(lerInteiro(e.target.value) ? fmtInt.format(lerInteiro(e.target.value)!) : '')} className={entrada} />
-            </Linha>
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="min" className="text-sm font-bold">Pedido mínimo</label>
+                <div role="radiogroup" aria-label="Tipo do pedido mínimo" className="flex rounded-full border border-preto p-0.5 text-xs font-bold">
+                  {(['quantidade', 'valor'] as const).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="radio"
+                      aria-checked={tipoMinimo === t}
+                      onClick={() => setTipoMinimo(t)}
+                      className={`rounded-full px-3 py-1 ${tipoMinimo === t ? 'bg-preto text-amarelo' : ''}`}
+                    >
+                      {t === 'quantidade' ? 'Por quantidade' : 'Por valor (R$)'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {tipoMinimo === 'quantidade' ? (
+                <input id="min" inputMode="numeric" value={qtdMin} placeholder="Ex.: 50" onChange={(e) => { setErros((x) => ({ ...x, quantidadeMinima: undefined })); setQtdMin(lerInteiro(e.target.value) ? fmtInt.format(lerInteiro(e.target.value)!) : ''); }} className={entrada} />
+              ) : (
+                <input id="min" inputMode="decimal" value={valorMin} placeholder="Ex.: R$ 5.000,00" onChange={(e) => { setErros((x) => ({ ...x, valorMinimoCentavos: undefined })); setValorMin(e.target.value); }} onBlur={() => valorMinimo && setValorMin(formatarCentavos(valorMinimo))} className={entrada} />
+              )}
+              {(tipoMinimo === 'quantidade' ? erros.quantidadeMinima : erros.valorMinimoCentavos) && (
+                <span className="text-sm font-semibold text-laranja-escuro">{tipoMinimo === 'quantidade' ? erros.quantidadeMinima : erros.valorMinimoCentavos}</span>
+              )}
+            </div>
             <Linha id="pag" rotulo="Pagamento" erro={erros.formasPagamento}>
               <input id="pag" value={pagamento} onChange={(e) => setPagamento(e.target.value)} className={entrada} placeholder="Ex.: Pix ou boleto 28 dias" />
             </Linha>
@@ -349,7 +379,7 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
                 <span className="text-sm font-semibold text-cinza">/ {unidade || 'unidade'}</span>
               </span>
               <span className="text-sm text-grafite">
-                {[total && `Lote: ${fmtInt.format(total)}`, minimo && `mínimo ${fmtInt.format(minimo)}`, conservacao && ROTULO_CONSERVACAO[conservacao as keyof typeof ROTULO_CONSERVACAO], ROTULO_FRETE[frete]]
+                {[total && `Lote: ${fmtInt.format(total)}`, (tipoMinimo === 'quantidade' ? minimo : valorMinimo) && `mínimo ${descreverMinimo({ tipoMinimo, quantidadeMinima: minimo, valorMinimoCentavos: valorMinimo })}`, conservacao && ROTULO_CONSERVACAO[conservacao as keyof typeof ROTULO_CONSERVACAO], ROTULO_FRETE[frete]]
                   .filter(Boolean)
                   .join(' · ')}
               </span>

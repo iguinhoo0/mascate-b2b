@@ -100,3 +100,8 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - LGPD: termos e política de privacidade (rascunho para revisão jurídica; preencher
   `NEXT_PUBLIC_RESPONSAVEL` e `NEXT_PUBLIC_CONTATO_EMAIL`) e exclusão de conta pelo comprador.
 - Backup diário cifrado pelo GitHub Actions (`.github/workflows/backup.yml`).
+
+## Pedido mínimo do lote
+- O vendedor define o mínimo **por quantidade** (unidades de venda) **ou por valor** (R$ em compras), campo `tipoMinimo`.
+- Só o campo do tipo escolhido fica preenchido. Quantidade mínima não passa do lote; valor mínimo não passa do valor total.
+- A sala mostra "Mínimo: 50" ou "Pedido mínimo: R$ 5.000,00 em compras".

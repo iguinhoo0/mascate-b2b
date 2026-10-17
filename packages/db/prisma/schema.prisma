@@ -169,6 +169,12 @@ enum Conservacao {
   congelado
 }
 
+/// Como o vendedor define o pedido mínimo: em quantidade (unidades de venda) ou em valor (R$).
+enum TipoMinimo {
+  quantidade
+  valor
+}
+
 enum StatusLote {
   rascunho
   aprovado
@@ -192,7 +198,11 @@ model Lote {
   precoUnitarioCentavos Int
   unidade               String
   quantidadeTotal       Int
-  quantidadeMinima      Int
+  tipoMinimo            TipoMinimo   @default(quantidade)
+  /// Preenchido quando tipoMinimo = quantidade.
+  quantidadeMinima      Int?
+  /// Preenchido quando tipoMinimo = valor (centavos).
+  valorMinimoCentavos   Int?
   formasPagamento       String[]
   frete                 Frete
   cidadeOrigem          String

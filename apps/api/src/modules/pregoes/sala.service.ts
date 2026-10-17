@@ -14,7 +14,9 @@ export const selectLoteComprador = {
   precoUnitarioCentavos: true,
   unidade: true,
   quantidadeTotal: true,
+  tipoMinimo: true,
   quantidadeMinima: true,
+  valorMinimoCentavos: true,
   formasPagamento: true,
   frete: true,
   cidadeOrigem: true,
@@ -35,7 +37,9 @@ type LoteComprador = {
   precoUnitarioCentavos: number;
   unidade: string;
   quantidadeTotal: number;
-  quantidadeMinima: number;
+  tipoMinimo: 'quantidade' | 'valor';
+  quantidadeMinima: number | null;
+  valorMinimoCentavos: number | null;
   formasPagamento: string[];
   frete: string;
   cidadeOrigem: string;
@@ -60,7 +64,9 @@ export function paraLoteCompradorDto(l: LoteComprador): LoteCompradorDto {
     precoUnitarioCentavos: l.precoUnitarioCentavos,
     unidade: l.unidade,
     quantidadeTotal: l.quantidadeTotal,
+    tipoMinimo: l.tipoMinimo,
     quantidadeMinima: l.quantidadeMinima,
+    valorMinimoCentavos: l.valorMinimoCentavos,
     formasPagamento: l.formasPagamento,
     frete: l.frete,
     cidadeOrigem: l.cidadeOrigem,

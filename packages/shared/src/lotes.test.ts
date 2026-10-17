@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertasAnonimato, formatarCentavos, lerReaisEmCentavos, loteSchema } from './lotes';
+import { alertasAnonimato, descreverMinimo, formatarCentavos, lerReaisEmCentavos, loteSchema } from './lotes';
 
 describe('dinheiro', () => {
   it('lê valores em reais', () => {
@@ -43,5 +43,20 @@ describe('loteSchema', () => {
   });
   it('recusa mínimo maior que o lote', () => {
     expect(loteSchema.safeParse({ ...base, quantidadeMinima: 3000 }).success).toBe(false);
+  });
+  it('aceita mínimo em valor e descarta a quantidade mínima', () => {
+    const r = loteSchema.parse({ ...base, tipoMinimo: 'valor', valorMinimoCentavos: 500_000, quantidadeMinima: 50 });
+    expect(r.valorMinimoCentavos).toBe(500_000);
+    expect(r.quantidadeMinima).toBeNull();
+  });
+  it('mínimo em valor é obrigatório e não passa do valor do lote', () => {
+    expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor' }).success).toBe(false);
+    // lote = R$ 2,89 × 2.000 = R$ 5.780
+    expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor', valorMinimoCentavos: 578_001 }).success).toBe(false);
+    expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor', valorMinimoCentavos: 578_000 }).success).toBe(true);
+  });
+  it('descreve o mínimo', () => {
+    expect(descreverMinimo({ tipoMinimo: 'quantidade', quantidadeMinima: 50, valorMinimoCentavos: null, unidade: 'Caixa 24 un.' })).toBe('50 × Caixa 24 un.');
+    expect(descreverMinimo({ tipoMinimo: 'valor', quantidadeMinima: null, valorMinimoCentavos: 500_000 }).replace(/\s/g, ' ')).toBe('R$ 5.000,00 em compras');
   });
 });

@@ -20,8 +20,18 @@ import { TIPOS_IMAGEM } from '../arquivos/armazenamento.service';
 import { Papeis, SessaoGuard } from '../auth/sessao.guard';
 import { LotesService } from './lotes.service';
 
-const corpoLote = loteSchema.and(z.object({ confirmarAnonimato: z.boolean().optional() }));
-type CorpoLote = z.infer<typeof corpoLote>;
+// O "confirmarAnonimato" vem junto do lote; separa antes de validar o lote.
+const corpoLote = z
+  .looseObject({ confirmarAnonimato: z.boolean().optional() })
+  .transform(({ confirmarAnonimato, ...lote }, ctx) => {
+    const r = loteSchema.safeParse(lote);
+    if (!r.success) {
+      for (const issue of r.error.issues) ctx.addIssue({ ...issue, code: 'custom', message: issue.message, path: issue.path });
+      return z.NEVER;
+    }
+    return { ...r.data, confirmarAnonimato };
+  });
+type CorpoLote = z.output<typeof corpoLote>;
 const statusSchema = z.enum(STATUS_LOTE).optional();
 
 @Controller('admin')

@@ -3,6 +3,8 @@ import { z } from 'zod';
 export const FRETES = ['CIF', 'FOB', 'a_combinar'] as const;
 export const CONSERVACOES = ['seco', 'refrigerado', 'congelado'] as const;
 export const STATUS_LOTE = ['rascunho', 'aprovado', 'arquivado'] as const;
+export const TIPOS_MINIMO = ['quantidade', 'valor'] as const;
+export type TipoMinimo = (typeof TIPOS_MINIMO)[number];
 export const MAX_FOTOS_LOTE = 5;
 
 export const ROTULO_FRETE: Record<(typeof FRETES)[number], string> = {
@@ -30,7 +32,10 @@ export const loteSchema = z
     precoUnitarioCentavos: z.number().int().positive('Informe o preço').max(2_000_000_000, 'Preço acima do permitido'),
     unidade: texto(1, 60, 'Informe a unidade de venda'),
     quantidadeTotal: z.number().int().positive('Informe a quantidade do lote').max(100_000_000, 'Quantidade acima do permitido'),
-    quantidadeMinima: z.number().int().positive('Informe o pedido mínimo').max(100_000_000, 'Quantidade acima do permitido'),
+    /** Pedido mínimo em quantidade (unidades de venda) ou em valor (R$). */
+    tipoMinimo: z.enum(TIPOS_MINIMO).default('quantidade'),
+    quantidadeMinima: z.number().int().positive('Informe o pedido mínimo').max(100_000_000, 'Quantidade acima do permitido').nullable().optional(),
+    valorMinimoCentavos: z.number().int().positive('Informe o valor mínimo').max(2_000_000_000_00, 'Valor acima do permitido').nullable().optional(),
     formasPagamento: z.array(z.string().trim().min(1).max(120)).min(1, 'Informe o pagamento').max(10),
     frete: z.enum(FRETES),
     cidadeOrigem: texto(2, 80, 'Informe a cidade de origem'),
@@ -46,10 +51,23 @@ export const loteSchema = z
     registroSanitario: z.string().trim().max(80).nullable().optional(),
     status: z.enum(STATUS_LOTE).default('rascunho'),
   })
-  .refine((l) => l.quantidadeMinima <= l.quantidadeTotal, {
-    message: 'O pedido mínimo não pode ser maior que o lote',
-    path: ['quantidadeMinima'],
-  });
+  .superRefine((l, ctx) => {
+    if (l.tipoMinimo === 'quantidade') {
+      if (!l.quantidadeMinima) ctx.addIssue({ code: 'custom', message: 'Informe o pedido mínimo', path: ['quantidadeMinima'] });
+      else if (l.quantidadeMinima > l.quantidadeTotal)
+        ctx.addIssue({ code: 'custom', message: 'O pedido mínimo não pode ser maior que o lote', path: ['quantidadeMinima'] });
+    } else {
+      if (!l.valorMinimoCentavos) ctx.addIssue({ code: 'custom', message: 'Informe o valor mínimo do pedido', path: ['valorMinimoCentavos'] });
+      else if (l.valorMinimoCentavos > l.precoUnitarioCentavos * l.quantidadeTotal)
+        ctx.addIssue({ code: 'custom', message: 'O valor mínimo não pode ser maior que o valor do lote', path: ['valorMinimoCentavos'] });
+    }
+  })
+  // Guarda só o campo do tipo escolhido.
+  .transform((l) => ({
+    ...l,
+    quantidadeMinima: l.tipoMinimo === 'quantidade' ? (l.quantidadeMinima ?? null) : null,
+    valorMinimoCentavos: l.tipoMinimo === 'valor' ? (l.valorMinimoCentavos ?? null) : null,
+  }));
 export type LoteEntrada = z.infer<typeof loteSchema>;
 
 export interface LoteFotoDto {
@@ -70,7 +88,9 @@ export interface LoteAdminDto {
   precoUnitarioCentavos: number;
   unidade: string;
   quantidadeTotal: number;
-  quantidadeMinima: number;
+  tipoMinimo: TipoMinimo;
+  quantidadeMinima: number | null;
+  valorMinimoCentavos: number | null;
   formasPagamento: string[];
   frete: (typeof FRETES)[number];
   cidadeOrigem: string;
@@ -142,4 +162,17 @@ export function alertasAnonimato(texto: string, nomesVendedor: (string | null | 
     if (palavras.some((p) => new RegExp(`\\b${p}\\b`).test(t))) achados.add('nome do vendedor');
   }
   return [...achados];
+}
+
+const fmtInt = new Intl.NumberFormat('pt-BR');
+
+/** Texto do pedido mínimo: "50 caixas" ou "R$ 5.000,00 em compras". */
+export function descreverMinimo(l: {
+  tipoMinimo: TipoMinimo;
+  quantidadeMinima: number | null;
+  valorMinimoCentavos: number | null;
+  unidade?: string;
+}): string {
+  if (l.tipoMinimo === 'valor') return l.valorMinimoCentavos ? `${formatarCentavos(l.valorMinimoCentavos)} em compras` : '—';
+  return l.quantidadeMinima ? `${fmtInt.format(l.quantidadeMinima)}${l.unidade ? ` × ${l.unidade}` : ''}` : '—';
 }

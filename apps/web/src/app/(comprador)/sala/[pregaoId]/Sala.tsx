@@ -7,6 +7,7 @@ import { io } from 'socket.io-client';
 import {
   ROTULO_CONSERVACAO,
   ROTULO_FRETE,
+  descreverMinimo,
   formatarCentavos,
   type SalaEstadoDto,
 } from '@mascate/shared';
@@ -218,7 +219,7 @@ export function Sala({ pregaoId }: { pregaoId: string }) {
   const formulario = (
     <form onSubmit={registrar} className="flex flex-col gap-3">
       <label htmlFor="qtd" className="text-sm font-bold">Quantidade (opcional)</label>
-      <input id="qtd" inputMode="numeric" value={quantidade} onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, '') ? fmtInt.format(Number(e.target.value.replace(/\D/g, ''))) : '')} placeholder={`Ex.: ${fmtInt.format(Math.max(lote.quantidadeMinima, 1))}`} className="h-12 rounded-xl border border-preto px-3.5" />
+      <input id="qtd" inputMode="numeric" value={quantidade} onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, '') ? fmtInt.format(Number(e.target.value.replace(/\D/g, ''))) : '')} placeholder={lote.quantidadeMinima ? `Ex.: ${fmtInt.format(lote.quantidadeMinima)}` : 'Ex.: 200'} className="h-12 rounded-xl border border-preto px-3.5" />
       <label htmlFor="obs" className="text-sm font-bold">Observação (opcional)</label>
       <input id="obs" maxLength={280} value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Ex.: preciso de entrega em Ribeirão Preto" className="h-12 rounded-xl border border-preto px-3.5" />
       {erro && <AvisoErro>{erro}</AvisoErro>}
@@ -278,7 +279,7 @@ export function Sala({ pregaoId }: { pregaoId: string }) {
             </div>
             <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
               <div><div className="text-xs font-bold text-cinza">Lote</div><div className="font-extrabold">{fmtInt.format(lote.quantidadeTotal)}</div></div>
-              <div><div className="text-xs font-bold text-cinza">Mínimo</div><div className="font-extrabold">{fmtInt.format(lote.quantidadeMinima)}</div></div>
+              <div><div className="text-xs font-bold text-cinza">{lote.tipoMinimo === 'valor' ? 'Pedido mínimo' : 'Mínimo'}</div><div className="font-extrabold">{descreverMinimo({ ...lote, unidade: undefined })}</div></div>
               <div><div className="text-xs font-bold text-cinza">Unidade de venda</div><div className="font-extrabold">{lote.unidade}</div></div>
             </div>
           </div>

@@ -29,7 +29,9 @@ export interface LoteCompradorDto {
   precoUnitarioCentavos: number;
   unidade: string;
   quantidadeTotal: number;
-  quantidadeMinima: number;
+  tipoMinimo: 'quantidade' | 'valor';
+  quantidadeMinima: number | null;
+  valorMinimoCentavos: number | null;
   formasPagamento: string[];
   frete: string;
   cidadeOrigem: string;
