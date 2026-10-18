@@ -24,7 +24,7 @@ Referência visual de cada tela: `docs/mockups/` (abra o HTML no navegador).
 - Datas em UTC no banco; exibição em America/Sao_Paulo.
 - Dinheiro em centavos (inteiro).
 - Nada público pode revelar se um e-mail ou CNPJ já está cadastrado (respostas iguais nos dois casos).
-- O papel admin só vale para o e-mail de `ADMIN_EMAIL`. Rotas admin sempre com `SessaoGuard` + `@Papeis('admin')`.
+- O papel admin só vale para os e-mails listados em `ADMIN_EMAIL` (separados por vírgula). Rotas admin sempre com `SessaoGuard` + `@Papeis('admin')`.
 - Rota nova que recebe dado de fora: schema Zod com limites máximos e, se for sensível, `@Throttle` (ver `common/limites.ts`).
 - Mudou algo que aparece em `/pregoes/proximos` ou em `/p/<id>`? Invalide `CACHE_PROXIMOS` (limpa as duas).
 - A página pública `/p/<id>` segue as regras da lista prévia: nada de preço, condições ou vendedor.

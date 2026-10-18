@@ -28,8 +28,9 @@ async function main() {
   const prisma = criarPrismaClient(process.env.DIRECT_URL ?? process.env.DATABASE_URL);
   const emailComprador = (argumento('--email') ?? 'comprador.teste@mascate.dev').trim().toLowerCase();
 
-  if (emailComprador === process.env.ADMIN_EMAIL?.trim().toLowerCase()) {
-    throw new Error('Use um e-mail diferente do ADMIN_EMAIL para o comprador (ex.: seu+comprador@gmail.com).');
+  const adminEmails = (process.env.ADMIN_EMAIL ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (adminEmails.includes(emailComprador)) {
+    throw new Error('Use um e-mail diferente dos ADMIN_EMAIL para o comprador (ex.: seu+comprador@gmail.com).');
   }
 
   const empresasTeste = await prisma.empresa.findMany({ where: { cnpj: { in: [CNPJ_COMPRADOR, CNPJ_VENDEDOR] } }, select: { id: true } });

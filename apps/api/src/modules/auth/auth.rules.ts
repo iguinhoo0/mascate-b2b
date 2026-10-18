@@ -72,10 +72,11 @@ export function verificarLimiteEnvio(envios: EnvioAnterior[], agora: Date): Limi
   return { ok: true };
 }
 
-/** O papel admin só vale para o e-mail definido em ADMIN_EMAIL. */
-export function papelEfetivo(papel: 'comprador' | 'admin', email: string, adminEmail: string | undefined): 'comprador' | 'admin' {
+/** O papel admin só vale para os e-mails listados em ADMIN_EMAIL (separados por vírgula). */
+export function papelEfetivo(papel: 'comprador' | 'admin', email: string, adminEmails: string | undefined): 'comprador' | 'admin' {
   if (papel !== 'admin') return papel;
-  return adminEmail && email.toLowerCase() === adminEmail.trim().toLowerCase() ? 'admin' : 'comprador';
+  const lista = (adminEmails ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return lista.includes(email.toLowerCase()) ? 'admin' : 'comprador';
 }
 
 export type SituacaoCodigo = 'utilizavel' | 'expirado' | 'usado' | 'bloqueado';

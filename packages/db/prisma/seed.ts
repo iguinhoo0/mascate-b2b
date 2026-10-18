@@ -23,14 +23,17 @@ async function main() {
     }
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  if (adminEmail) {
-    await prisma.usuario.upsert({
-      where: { email: adminEmail },
-      update: { papel: 'admin' },
-      create: { email: adminEmail, nome: process.env.ADMIN_NOME ?? 'Admin', papel: 'admin' },
-    });
-    console.log(`Admin pronto: ${adminEmail}`);
+  const adminEmails = (process.env.ADMIN_EMAIL ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const adminNomes = (process.env.ADMIN_NOME ?? '').split(',').map((n) => n.trim());
+  if (adminEmails.length) {
+    for (const [i, email] of adminEmails.entries()) {
+      await prisma.usuario.upsert({
+        where: { email },
+        update: { papel: 'admin' },
+        create: { email, nome: adminNomes[i] || 'Admin', papel: 'admin' },
+      });
+      console.log(`Admin pronto: ${email}`);
+    }
   } else {
     console.warn('ADMIN_EMAIL não definido: admin não foi criado.');
   }

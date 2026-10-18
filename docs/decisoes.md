@@ -86,7 +86,7 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
   responde igual a um cadastro novo; se o e-mail já existe, ele recebe um código de login.
 - Login: 1 código/min, 5/hora e 10/dia por e-mail; 3 códigos queimados em 24h travam o e-mail por 24h.
   O e-mail do código é enviado sem esperar o Resend (o tempo de resposta não revela cadastro).
-- Admin: o papel só vale para o e-mail em `ADMIN_EMAIL`; sessão de 7 dias (comprador: 15).
+- Admin: o papel só vale para os e-mails em `ADMIN_EMAIL` (lista separada por vírgula); sessão de 7 dias (comprador: 15).
 - Recusar um comprador derruba as sessões dele; recusado não entra na sala nem no socket.
 - Limites por IP em todas as rotas (120/min e 2.000/h), mais apertados em código, login, CNPJ, cadastro
   e interesse. `trust proxy` ligado em produção para ler o IP real atrás do Railway.

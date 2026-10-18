@@ -54,11 +54,17 @@ describe('verificarLimiteEnvio', () => {
 });
 
 describe('papelEfetivo', () => {
-  it('admin só com o e-mail do ADMIN_EMAIL', () => {
+  it('admin só com um e-mail listado em ADMIN_EMAIL', () => {
     expect(papelEfetivo('admin', 'Igor@Mascate.com', 'igor@mascate.com')).toBe('admin');
     expect(papelEfetivo('admin', 'outro@mascate.com', 'igor@mascate.com')).toBe('comprador');
     expect(papelEfetivo('admin', 'igor@mascate.com', undefined)).toBe('comprador');
     expect(papelEfetivo('comprador', 'igor@mascate.com', 'igor@mascate.com')).toBe('comprador');
+  });
+
+  it('aceita vários e-mails separados por vírgula', () => {
+    expect(papelEfetivo('admin', 'eduarda@mascate.com', 'igor@mascate.com, Eduarda@Mascate.com')).toBe('admin');
+    expect(papelEfetivo('admin', 'igor@mascate.com', 'igor@mascate.com,eduarda@mascate.com')).toBe('admin');
+    expect(papelEfetivo('admin', 'terceiro@mascate.com', 'igor@mascate.com,eduarda@mascate.com')).toBe('comprador');
   });
 });
 
