@@ -8,6 +8,7 @@ pelo admin (Igor) via WhatsApp.
 Leia antes de mudar regra de negócio: `docs/escopo.md`, `docs/arquitetura.md`,
 `docs/decisoes.md` (decisões posteriores aos dois primeiros; vale o que estiver lá).
 Referência visual de cada tela: `docs/mockups/` (abra o HTML no navegador).
+`docs/ideias.md` guarda ideias ainda não decididas: não implemente nada de lá sem pedido explícito.
 
 ## Regras de negócio que nunca podem ser quebradas
 - Anonimato: NENHUMA resposta da API para o comprador pode conter dados do vendedor
