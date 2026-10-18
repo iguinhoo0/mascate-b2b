@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Wordmark } from './Wordmark';
 
-export const CONTATO_EMAIL = process.env.NEXT_PUBLIC_CONTATO_EMAIL || '[e-mail de contato]';
-export const RESPONSAVEL = process.env.NEXT_PUBLIC_RESPONSAVEL || '[nome completo do responsável]';
+export const CONTATO_EMAIL = process.env.NEXT_PUBLIC_CONTATO_EMAIL || 'igor.nobrega@hotmail.com';
+export const RESPONSAVEL = process.env.NEXT_PUBLIC_RESPONSAVEL || 'Igor Pereira da Nobrega';
 
 export function PaginaLegal({ titulo, atualizado, children }: { titulo: string; atualizado: string; children: React.ReactNode }) {
   return (
