@@ -36,72 +36,57 @@ const corStatus: Record<EmpresaAdminDto['status'], string> = {
 
 const botao = 'min-h-11 rounded-[10px] border-2 border-preto px-4 text-sm font-bold';
 
-function Dado({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <div className="text-xs font-bold text-cinza">{rotulo}</div>
-      <div className="break-words font-semibold">{children}</div>
-    </div>
-  );
-}
-
 function mensagemAprovado(e: EmpresaAdminDto) {
   const nome = e.contatoNome?.split(' ')[0] ?? '';
   return `Olá ${nome}! Seu cadastro no Mascate B2B foi aprovado. Já pode demonstrar interesse nos lotes durante os pregões. Para entrar, use o e-mail ${e.contatoEmail}.`;
 }
 
-function CardComprador({ e, onMudar }: { e: EmpresaAdminDto; onMudar: (id: string, status: EmpresaAdminDto['status']) => void }) {
+const botaoIcone = 'flex h-9 w-9 items-center justify-center rounded-full border-2 border-preto text-base disabled:opacity-40';
+
+function LinhaComprador({ e, onMudar }: { e: EmpresaAdminDto; onMudar: (id: string, status: EmpresaAdminDto['status']) => void }) {
   return (
-    <article className={`overflow-hidden rounded-[14px] border-[3px] border-preto ${e.status === 'pendente' ? 'shadow-[6px_6px_0_#FFD400]' : ''}`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-preto px-5 py-3.5 text-white">
-        <div className="flex min-w-0 flex-col">
-          <span className="text-xs font-extrabold text-amarelo">CADASTRO EM {fmtData.format(new Date(e.criadaEm)).toUpperCase()}</span>
-          <span className="truncate text-lg font-extrabold">{e.razaoSocial}</span>
-        </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${corStatus[e.status]}`}>{rotuloStatus[e.status]}</span>
-      </div>
-      <div className="grid gap-4 px-5 py-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        <Dado rotulo="CNPJ">{formatarCnpj(e.cnpj)}</Dado>
-        <Dado rotulo="Cidade">{e.cidade}/{e.uf}</Dado>
-        <Dado rotulo="Porte">{e.porte ?? '—'}</Dado>
-        <Dado rotulo="Atividade">{e.atividadePrincipal ?? '—'}</Dado>
-        <Dado rotulo="Responsável">{e.contatoNome ?? '—'}</Dado>
-        <Dado rotulo="E-mail">{e.contatoEmail ?? '—'}</Dado>
-        <Dado rotulo="WhatsApp">{e.whatsapp ? formatarTelefone(e.whatsapp) : '—'}</Dado>
-        <Dado rotulo="Último acesso">{e.ultimoLogin ? fmtData.format(new Date(e.ultimoLogin)) : 'Nunca entrou'}</Dado>
-        <Dado rotulo="Origem">{e.indicadoPor ? `Convite de ${e.indicadoPor}` : (e.origem ?? 'direto')}</Dado>
-        <div className="sm:col-span-2 lg:col-span-4">
-          <div className="text-xs font-bold text-cinza">Compra</div>
-          <div className="mt-1 flex flex-wrap gap-1.5">
-            {e.categorias.map((c) => (
-              <span key={c} className="rounded-full border border-preto px-2.5 py-0.5 text-xs font-bold">{c}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2 px-5 pb-4">
-        {e.status !== 'aprovada' && (
-          <button type="button" className={`${botao} bg-laranja`} onClick={() => onMudar(e.id, 'aprovada')}>
-            Aprovar
-          </button>
-        )}
-        {e.status === 'aprovada' && e.whatsapp && (
-          <a className={`${botao} inline-flex items-center bg-amarelo no-underline`} href={linkWhatsapp(e.whatsapp, mensagemAprovado(e))} target="_blank" rel="noreferrer">
-            Avisar aprovação no WhatsApp
+    <tr className="border-b border-cinza-claro align-top">
+      <td className="py-3 pr-4">
+        <div className="font-bold">{e.razaoSocial}</div>
+        <div className="text-xs text-cinza">{formatarCnpj(e.cnpj)} · {e.cidade}/{e.uf}</div>
+        <div className="text-xs text-cinza">Cadastro {fmtData.format(new Date(e.criadaEm))} · {e.indicadoPor ? `Convite de ${e.indicadoPor}` : (e.origem ?? 'direto')}</div>
+      </td>
+      <td className="py-3 pr-4">
+        <div className="font-semibold">{e.contatoNome ?? '—'}</div>
+        {e.whatsapp && (
+          <a href={linkWhatsapp(e.whatsapp, '')} target="_blank" rel="noreferrer" className="text-sm font-bold">
+            {formatarTelefone(e.whatsapp)}
           </a>
         )}
-        {e.status !== 'recusada' && (
-          <button type="button" className={`${botao} bg-white`} onClick={() => onMudar(e.id, 'recusada')}>
-            Recusar
-          </button>
-        )}
-        {e.status !== 'pendente' && (
-          <button type="button" className={`${botao} border-transparent bg-white underline`} onClick={() => onMudar(e.id, 'pendente')}>
-            Voltar para pendente
-          </button>
-        )}
-      </div>
-    </article>
+        {e.contatoEmail && <div className="text-xs text-cinza">{e.contatoEmail}</div>}
+      </td>
+      <td className="py-3 pr-4">
+        <div className="flex flex-wrap gap-1.5">
+          {e.categorias.map((c) => (
+            <span key={c} className="rounded-full border border-preto px-2.5 py-0.5 text-xs font-bold">{c}</span>
+          ))}
+        </div>
+      </td>
+      <td className="py-3 pr-4">
+        <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${corStatus[e.status]}`}>{rotuloStatus[e.status]}</span>
+      </td>
+      <td className="py-3">
+        <div className="flex justify-end gap-1.5">
+          {e.status !== 'aprovada' && (
+            <button type="button" title="Aprovar" aria-label="Aprovar" className={`${botaoIcone} bg-laranja`} onClick={() => onMudar(e.id, 'aprovada')}>✓</button>
+          )}
+          {e.status === 'aprovada' && e.whatsapp && (
+            <a title="Avisar aprovação no WhatsApp" aria-label="Avisar aprovação no WhatsApp" className={`${botaoIcone} bg-amarelo no-underline`} href={linkWhatsapp(e.whatsapp, mensagemAprovado(e))} target="_blank" rel="noreferrer">📞</a>
+          )}
+          {e.status !== 'recusada' && (
+            <button type="button" title="Recusar" aria-label="Recusar" className={`${botaoIcone} bg-white`} onClick={() => onMudar(e.id, 'recusada')}>✕</button>
+          )}
+          {e.status !== 'pendente' && (
+            <button type="button" title="Voltar para pendente" aria-label="Voltar para pendente" className={`${botaoIcone} bg-white`} onClick={() => onMudar(e.id, 'pendente')}>↺</button>
+          )}
+        </div>
+      </td>
+    </tr>
   );
 }
 
@@ -209,6 +194,7 @@ export function EmpresasAdmin() {
   const [erro, setErro] = useState<string | null>(null);
   const [novoVendedor, setNovoVendedor] = useState(false);
   const [categoria, setCategoria] = useState('');
+  const [busca, setBusca] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
 
   const carregar = useCallback(async (papel: Aba) => {
@@ -236,7 +222,17 @@ export function EmpresasAdmin() {
   }
 
   const categoriasCompradores = [...new Set((aba === 'comprador' ? lista ?? [] : []).flatMap((e) => e.categorias))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const compradores = (lista ?? []).filter((e) => !categoria || e.categorias.includes(categoria));
+  const buscaNormal = busca.trim().toLowerCase();
+  const buscaCnpj = buscaNormal.replace(/\D/g, '');
+  const combinaBusca = (e: EmpresaAdminDto) =>
+    !buscaNormal ||
+    e.razaoSocial.toLowerCase().includes(buscaNormal) ||
+    (e.nomeFantasia ?? '').toLowerCase().includes(buscaNormal) ||
+    (e.contatoNome ?? '').toLowerCase().includes(buscaNormal) ||
+    (e.contatoEmail ?? '').toLowerCase().includes(buscaNormal) ||
+    (!!buscaCnpj && e.cnpj.includes(buscaCnpj));
+  const compradores = (lista ?? []).filter((e) => (!categoria || e.categorias.includes(categoria)) && combinaBusca(e));
+  const vendedores = (lista ?? []).filter(combinaBusca);
 
   /** Contatos dos aprovados da categoria, para chamar antes do pregão (lista de transmissão ou planilha). */
   async function copiarContatos() {
@@ -280,26 +276,56 @@ export function EmpresasAdmin() {
       {erro && <AvisoErro>{erro}</AvisoErro>}
       {!lista && !erro && <CarregandoTela />}
 
+      {lista && lista.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por nome, CNPJ, contato ou e-mail"
+            aria-label="Buscar"
+            className="min-h-11 min-w-[260px] flex-1 rounded-[10px] border-2 border-preto bg-white px-3 text-sm font-bold"
+          />
+          {aba === 'comprador' && (
+            <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoria" className="min-h-11 rounded-[10px] border-2 border-preto bg-white px-3 text-sm font-bold">
+              <option value="">Todas as categorias</option>
+              {categoriasCompradores.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          )}
+          {aba === 'comprador' && (
+            <button type="button" onClick={() => void copiarContatos()} className={`${botao} bg-amarelo`}>
+              Copiar contatos dos aprovados{categoria ? ` de ${categoria}` : ''}
+            </button>
+          )}
+          {aviso && <span role="status" className="text-sm font-bold">{aviso}</span>}
+        </div>
+      )}
+
       {aba === 'comprador' && lista && (
         <div className="flex flex-col gap-5">
-          {lista.length > 0 && (
-            <div className="flex flex-wrap items-center gap-3">
-              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} aria-label="Categoria" className="min-h-11 rounded-[10px] border-2 border-preto bg-white px-3 text-sm font-bold">
-                <option value="">Todas as categorias</option>
-                {categoriasCompradores.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              <button type="button" onClick={() => void copiarContatos()} className={`${botao} bg-amarelo`}>
-                Copiar contatos dos aprovados{categoria ? ` de ${categoria}` : ''}
-              </button>
-              {aviso && <span role="status" className="text-sm font-bold">{aviso}</span>}
+          {lista.length === 0 && <p className="text-cinza">Nenhum comprador cadastrado ainda.</p>}
+          {lista.length > 0 && compradores.length === 0 && <p className="text-cinza">Nenhum comprador encontrado.</p>}
+          {compradores.length > 0 && (
+            <div className="overflow-x-auto rounded-[14px] border-[3px] border-preto p-4">
+              <table className="w-full min-w-[760px] text-left text-sm">
+                <thead>
+                  <tr className="border-b-2 border-preto text-xs font-extrabold">
+                    <th className="pb-2 pr-4">EMPRESA</th>
+                    <th className="pb-2 pr-4">CONTATO</th>
+                    <th className="pb-2 pr-4">CATEGORIAS</th>
+                    <th className="pb-2 pr-4">STATUS</th>
+                    <th className="pb-2 text-right">AÇÕES</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {compradores.map((e) => (
+                    <LinhaComprador key={e.id} e={e} onMudar={(id, status) => void atualizar(id, { status })} />
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
-          {lista.length === 0 && <p className="text-cinza">Nenhum comprador cadastrado ainda.</p>}
-          {compradores.map((e) => (
-            <CardComprador key={e.id} e={e} onMudar={(id, status) => void atualizar(id, { status })} />
-          ))}
         </div>
       )}
 
@@ -315,7 +341,8 @@ export function EmpresasAdmin() {
             />
           )}
           {lista && lista.length === 0 && !novoVendedor && <p className="text-cinza">Nenhum vendedor cadastrado ainda.</p>}
-          {lista && lista.length > 0 && (
+          {lista && lista.length > 0 && vendedores.length === 0 && <p className="text-cinza">Nenhum vendedor encontrado.</p>}
+          {vendedores.length > 0 && (
             <div className="overflow-x-auto rounded-[14px] border-[3px] border-preto p-4">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
@@ -327,7 +354,7 @@ export function EmpresasAdmin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {lista.map((e) => (
+                  {vendedores.map((e) => (
                     <LinhaVendedor key={e.id} e={e} onAtualizar={(id, d) => void atualizar(id, d)} />
                   ))}
                 </tbody>
