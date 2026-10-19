@@ -57,7 +57,8 @@ async function buscarNaBrasilApi(cnpj: string): Promise<DadosCnpj> {
   let res: Response;
   try {
     res = await fetch(`${process.env.BRASILAPI_URL ?? 'https://brasilapi.com.br'}/api/cnpj/v1/${cnpj}`, {
-      headers: { Accept: 'application/json' },
+      // Sem User-Agent de navegador, o WAF da BrasilAPI devolve 403 (bloqueia o UA padrão do Node).
+      headers: { Accept: 'application/json', 'User-Agent': 'Mozilla/5.0 (compatible; MascateB2B/1.0)' },
       signal: AbortSignal.timeout(8_000),
     });
   } catch (e) {
