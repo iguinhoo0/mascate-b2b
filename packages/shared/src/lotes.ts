@@ -52,13 +52,12 @@ export const loteSchema = z
     status: z.enum(STATUS_LOTE).default('rascunho'),
   })
   .superRefine((l, ctx) => {
+    // Pedido mínimo é opcional: só valida quando o admin informa um valor.
     if (l.tipoMinimo === 'quantidade') {
-      if (!l.quantidadeMinima) ctx.addIssue({ code: 'custom', message: 'Informe o pedido mínimo', path: ['quantidadeMinima'] });
-      else if (l.quantidadeMinima > l.quantidadeTotal)
+      if (l.quantidadeMinima != null && l.quantidadeMinima > l.quantidadeTotal)
         ctx.addIssue({ code: 'custom', message: 'O pedido mínimo não pode ser maior que o lote', path: ['quantidadeMinima'] });
     } else {
-      if (!l.valorMinimoCentavos) ctx.addIssue({ code: 'custom', message: 'Informe o valor mínimo do pedido', path: ['valorMinimoCentavos'] });
-      else if (l.valorMinimoCentavos > l.precoUnitarioCentavos * l.quantidadeTotal)
+      if (l.valorMinimoCentavos != null && l.valorMinimoCentavos > l.precoUnitarioCentavos * l.quantidadeTotal)
         ctx.addIssue({ code: 'custom', message: 'O valor mínimo não pode ser maior que o valor do lote', path: ['valorMinimoCentavos'] });
     }
   })
@@ -128,6 +127,12 @@ export function lerReaisEmCentavos(texto: string): number | null {
   const normal = limpo.includes(',') ? limpo.replace(/\./g, '').replace(',', '.') : limpo;
   if (!/^\d+(\.\d{0,2})?$/.test(normal)) return null;
   return Math.round(Number(normal) * 100);
+}
+
+/** Máscara de preço: cada dígito digitado entra como centavo, formatando "R$ 1.234,56" em tempo real. */
+export function mascararReais(digitado: string): string {
+  const digitos = digitado.replace(/\D/g, '');
+  return digitos ? formatarCentavos(Number(digitos)) : '';
 }
 
 // ───────────── Anonimato ─────────────

@@ -12,6 +12,7 @@ import {
   descreverMinimo,
   formatarCentavos,
   lerReaisEmCentavos,
+  mascararReais,
   precoLeadCentavos,
   type CategoriaComSubDto,
   type EmpresaAdminDto,
@@ -282,7 +283,7 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
 
           <Bloco titulo="Comercial">
             <Linha id="preco" rotulo="Preço unitário" erro={erros.precoUnitarioCentavos}>
-              <input id="preco" inputMode="decimal" value={preco} onChange={(e) => setPreco(e.target.value)} onBlur={() => precoCentavos && setPreco(formatarCentavos(precoCentavos))} className={entrada} placeholder="R$ 0,00" />
+              <input id="preco" inputMode="decimal" value={preco} onChange={(e) => setPreco(mascararReais(e.target.value))} className={entrada} placeholder="R$ 0,00" />
             </Linha>
             <Linha id="unid" rotulo="Unidade de venda" erro={erros.unidade}>
               <input id="unid" value={unidade} onChange={(e) => setUnidade(e.target.value)} className={entrada} placeholder="Ex.: Caixa 24 un." />
@@ -292,7 +293,7 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
             </Linha>
             <div className="flex flex-col gap-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label htmlFor="min" className="text-sm font-bold">Pedido mínimo</label>
+                <label htmlFor="min" className="text-sm font-bold">Pedido mínimo (opcional)</label>
                 <div role="radiogroup" aria-label="Tipo do pedido mínimo" className="flex rounded-full border border-preto p-0.5 text-xs font-bold">
                   {(['quantidade', 'valor'] as const).map((t) => (
                     <button
@@ -311,7 +312,7 @@ export function LoteForm({ lote }: { lote?: LoteAdminDto }) {
               {tipoMinimo === 'quantidade' ? (
                 <input id="min" inputMode="numeric" value={qtdMin} placeholder="Ex.: 50" onChange={(e) => { setErros((x) => ({ ...x, quantidadeMinima: undefined })); setQtdMin(lerInteiro(e.target.value) ? fmtInt.format(lerInteiro(e.target.value)!) : ''); }} className={entrada} />
               ) : (
-                <input id="min" inputMode="decimal" value={valorMin} placeholder="Ex.: R$ 5.000,00" onChange={(e) => { setErros((x) => ({ ...x, valorMinimoCentavos: undefined })); setValorMin(e.target.value); }} onBlur={() => valorMinimo && setValorMin(formatarCentavos(valorMinimo))} className={entrada} />
+                <input id="min" inputMode="decimal" value={valorMin} placeholder="Ex.: R$ 5.000,00" onChange={(e) => { setErros((x) => ({ ...x, valorMinimoCentavos: undefined })); setValorMin(mascararReais(e.target.value)); }} className={entrada} />
               )}
               {(tipoMinimo === 'quantidade' ? erros.quantidadeMinima : erros.valorMinimoCentavos) && (
                 <span className="text-sm font-semibold text-laranja-escuro">{tipoMinimo === 'quantidade' ? erros.quantidadeMinima : erros.valorMinimoCentavos}</span>

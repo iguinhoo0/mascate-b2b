@@ -49,11 +49,17 @@ describe('loteSchema', () => {
     expect(r.valorMinimoCentavos).toBe(500_000);
     expect(r.quantidadeMinima).toBeNull();
   });
-  it('mínimo em valor é obrigatório e não passa do valor do lote', () => {
-    expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor' }).success).toBe(false);
+  it('mínimo em valor é opcional e não passa do valor do lote quando informado', () => {
+    expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor' }).success).toBe(true);
     // lote = R$ 2,89 × 2.000 = R$ 5.780
     expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor', valorMinimoCentavos: 578_001 }).success).toBe(false);
     expect(loteSchema.safeParse({ ...base, tipoMinimo: 'valor', valorMinimoCentavos: 578_000 }).success).toBe(true);
+  });
+  it('sem pedido mínimo nenhum, o lote ainda é válido', () => {
+    const { quantidadeMinima, ...semMinimo } = base;
+    const r = loteSchema.parse(semMinimo);
+    expect(r.quantidadeMinima).toBeNull();
+    expect(r.valorMinimoCentavos).toBeNull();
   });
   it('descreve o mínimo', () => {
     expect(descreverMinimo({ tipoMinimo: 'quantidade', quantidadeMinima: 50, valorMinimoCentavos: null, unidade: 'Caixa 24 un.' })).toBe('50 × Caixa 24 un.');
