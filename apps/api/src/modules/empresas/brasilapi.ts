@@ -60,10 +60,10 @@ async function buscarNaBrasilApi(cnpj: string): Promise<DadosCnpj> {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(8_000),
     });
-  } catch {
-    throw new ConsultaCnpjIndisponivelError();
+  } catch (e) {
+    throw new ConsultaCnpjIndisponivelError(`fetch falhou: ${String(e)}`);
   }
   if (res.status === 404 || res.status === 400) throw new CnpjNaoEncontradoError();
-  if (!res.ok) throw new ConsultaCnpjIndisponivelError();
+  if (!res.ok) throw new ConsultaCnpjIndisponivelError(`status ${res.status}: ${await res.text().catch(() => '')}`);
   return mapearBrasilApi((await res.json()) as Record<string, unknown>);
 }

@@ -27,6 +27,7 @@ export class EmpresasService {
       if (e instanceof CnpjNaoEncontradoError) {
         throw new NotFoundException({ mensagem: 'CNPJ não encontrado na Receita. Confira os números.' });
       }
+      this.logger.error(`Consulta de CNPJ falhou: ${String(e)}`);
       throw new ServiceUnavailableException({
         mensagem: 'A consulta de CNPJ está fora do ar agora. Tente de novo em alguns minutos.',
       });
