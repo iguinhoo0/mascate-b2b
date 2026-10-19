@@ -4,10 +4,11 @@
  * (razão social, nome, CNPJ, contato, logo). Nunca devolva a entidade do Prisma.
  */
 
-/** Item da lista prévia do pregão: só nome e subcategoria, em ordem alfabética. */
+/** Item da lista prévia do pregão: nome, subcategoria e foto, em ordem alfabética. */
 export interface ItemListaPreviaDto {
   nome: string;
   subcategoria: string | null;
+  foto: string | null;
 }
 
 export interface PregaoResumoDto {

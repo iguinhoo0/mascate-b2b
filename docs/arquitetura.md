@@ -51,7 +51,7 @@ Fuso horário: tudo gravado em UTC no banco e exibido em America/Sao\_Paulo. A g
 | Página inicial | Explica o Mascate, mostra a próxima sessão de pregão e leva ao cadastro |
 | Cadastro | CNPJ (consulta na BrasilAPI), nome do responsável, e-mail, WhatsApp e subcategorias de interesse. Fica aguardando aprovação do admin |
 | Login | E-mail e código de 6 dígitos |
-| Próximos pregões | Pregões publicados, com data, horário e a lista dos itens: só nome do produto e subcategoria, em ordem alfabética, sem preço, quantidade nem condições |
+| Próximos pregões | Pregões publicados, com data, horário e a lista dos itens: nome do produto, subcategoria e foto, em ordem alfabética, sem preço, quantidade nem condições |
 | Sala do pregão | Lote atual com todos os campos, cronômetro, contador de lotes restantes, aviso de repescagem, botão "Tenho interesse" com quantidade e observação opcionais |
 | Meus interesses | Lista dos interesses com a situação: aguardando, vendedor vai entrar em contato, não seguiu |
 

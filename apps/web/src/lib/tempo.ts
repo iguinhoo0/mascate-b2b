@@ -20,6 +20,11 @@ export function dia(iso: string | Date, agora = new Date()) {
 }
 
 export function contagem(ms: number, comHoras = true) {
+  // Com mais de 1 dia pela frente, mostra em dias; HH:MM:SS fica só pra última reta.
+  if (ms > 86_400_000) {
+    const dias = Math.floor(ms / 86_400_000);
+    return `${dias} dia${dias > 1 ? 's' : ''}`;
+  }
   const s = Math.max(0, Math.floor(ms / 1000));
   const p = (n: number) => String(n).padStart(2, '0');
   const h = Math.floor(s / 3600);

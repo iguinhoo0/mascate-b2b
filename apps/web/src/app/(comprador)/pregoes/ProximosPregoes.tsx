@@ -10,14 +10,31 @@ import { CarregandoTela } from '@/components/Carregando';
 function ListaItens({ pregao, todos }: { pregao: PregaoResumoDto; todos: boolean }) {
   const itens = todos ? pregao.itens : pregao.itens.slice(0, 8);
   return (
-    <ul className="grid gap-x-8 sm:grid-cols-2">
-      {itens.map((i) => (
-        <li key={i.nome} className="flex items-center justify-between gap-3 border-b border-cinza-claro py-2.5">
-          <span className="font-bold">{i.nome}</span>
-          {i.subcategoria && <span className="max-w-[45%] shrink-0 text-right text-xs font-bold leading-tight text-laranja-escuro">{i.subcategoria}</span>}
-        </li>
-      ))}
-    </ul>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[320px] border-collapse text-left">
+        <thead>
+          <tr className="border-b-2 border-preto text-xs font-extrabold uppercase tracking-wide text-cinza">
+            <th className="py-2 pr-3">Foto</th>
+            <th className="py-2 pr-3">Produto</th>
+            <th className="py-2">Categoria</th>
+          </tr>
+        </thead>
+        <tbody>
+          {itens.map((i) => (
+            <tr key={i.nome} className="border-b border-cinza-claro">
+              <td className="py-2 pr-3">
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-cinza-claro">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {i.foto && <img src={i.foto} alt="" className="h-full w-full object-cover" />}
+                </div>
+              </td>
+              <td className="py-2 pr-3 font-bold">{i.nome}</td>
+              <td className="py-2 text-sm font-bold text-laranja-escuro">{i.subcategoria ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

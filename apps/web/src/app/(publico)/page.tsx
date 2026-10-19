@@ -27,6 +27,16 @@ const duvidas = [
   ['Perdi o lote no palco. E agora?', 'Lotes sem interesse voltam na repescagem, no fim do mesmo pregão, por menos tempo.'],
 ];
 
+/** Embaralha e corta: usado pros 5 itens aleatórios do carrossel da home. */
+function amostra<T>(lista: T[], n: number): T[] {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia.slice(0, n);
+}
+
 const linkVendedor = WHATSAPP_MASCATE
   ? `https://wa.me/${WHATSAPP_MASCATE}?text=${encodeURIComponent('Olá! Tenho estoque e quero colocar lotes no próximo pregão do Mascate B2B.')}`
   : '#vendedores';
@@ -37,6 +47,7 @@ export default async function Home() {
   const proximo = pregoes.find((p) => p.status === 'publicado');
   const destaque = aoVivo ?? proximo;
   const depois = pregoes.find((p) => p !== destaque && p.status === 'publicado');
+  const itensCarrossel = destaque ? amostra(destaque.itens, 5) : [];
   const faixa = destaque?.itens.length ? destaque.itens.map((i) => i.nome.toUpperCase()) : categorias.map((c) => c.nome.toUpperCase());
 
   return (
@@ -102,14 +113,18 @@ export default async function Home() {
                   <span className="font-extrabold">{destaque.itens.length} lotes neste pregão</span>
                   <span className="text-[#CCC]">ordem revelada ao vivo</span>
                 </div>
-                <ul className="flex flex-col gap-2">
-                  {destaque.itens.slice(0, 5).map((i) => (
-                    <li key={i.nome} className="flex items-center justify-between gap-3 rounded-lg bg-grafite px-3 py-2.5 text-[15px] font-bold">
-                      <span className="min-w-0">{i.nome}</span>
-                      {i.subcategoria && <span className="max-w-[45%] shrink-0 text-right text-xs leading-tight text-amarelo">{i.subcategoria}</span>}
-                    </li>
+                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+                  {itensCarrossel.map((i) => (
+                    <div key={i.nome} className="flex w-28 shrink-0 snap-start flex-col gap-1.5 rounded-xl bg-white p-2 text-preto">
+                      <div className="aspect-square w-full overflow-hidden rounded-lg bg-cinza-claro">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {i.foto && <img src={i.foto} alt="" className="h-full w-full object-cover" />}
+                      </div>
+                      <span className="truncate text-xs font-extrabold">{i.nome}</span>
+                      {i.subcategoria && <span className="truncate text-[10px] font-bold text-laranja-escuro">{i.subcategoria}</span>}
+                    </div>
                   ))}
-                </ul>
+                </div>
                 <Link href="/pregoes" className="rounded-xl bg-amarelo py-3.5 text-center font-extrabold text-preto no-underline">VER OS {destaque.itens.length} ITENS</Link>
                 {depois && <p className="text-center text-sm text-[#CCC]">Depois: {dia(depois.inicio).toLowerCase()}, {hora(depois.inicio)} · pregão de {depois.categoria}</p>}
               </>

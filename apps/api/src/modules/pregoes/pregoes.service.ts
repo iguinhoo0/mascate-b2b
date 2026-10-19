@@ -43,7 +43,7 @@ export class PregoesService {
         categoria: { select: { nome: true } },
         slots: {
           where: { fase: 'principal' },
-          select: { fim: true, lote: { select: { nome: true, subcategoria: { select: { nome: true } } } } },
+          select: { fim: true, lote: { select: { nome: true, subcategoria: { select: { nome: true } }, fotos: { select: { url: true }, orderBy: { ordem: 'asc' }, take: 1 } } } },
         },
       },
     });
@@ -74,7 +74,7 @@ export class PregoesService {
         slots: {
           where: { fase: 'principal' },
           // Só os campos da lista prévia: nada do vendedor.
-          select: { lote: { select: { nome: true, subcategoria: { select: { nome: true } } } } },
+          select: { lote: { select: { nome: true, subcategoria: { select: { nome: true } }, fotos: { select: { url: true }, orderBy: { ordem: 'asc' }, take: 1 } } } },
         },
       },
     });

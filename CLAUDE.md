@@ -16,7 +16,7 @@ Referência visual de cada tela: `docs/mockups/` (abra o HTML no navegador).
   identificar o vendedor. Use sempre os DTOs de `packages/shared/src/dtos.ts`, nunca a
   entidade do Prisma, e use `select` explícito nas queries do comprador.
 - Cada pregão tem UMA categoria. Nunca misturar categorias num pregão.
-- A lista prévia do pregão mostra só nome do produto e subcategoria, em ordem
+- A lista prévia do pregão mostra nome do produto, subcategoria e foto, em ordem
   alfabética, sem preço, quantidade ou condições.
 - Interesse só é aceito se o slot do lote está no palco agora e o comprador está
   aprovado. Um interesse por comprador por lote por pregão.

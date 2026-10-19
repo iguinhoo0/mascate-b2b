@@ -107,7 +107,7 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - A sala mostra "Mínimo: 50" ou "Pedido mínimo: R$ 5.000,00 em compras".
 
 ## Aquisição de compradores (17/10/2026)
-- **Página pública do pregão** `/p/<id>`: categoria, data, contagem e a lista prévia (nome e subcategoria,
+- **Página pública do pregão** `/p/<id>`: categoria, data, contagem e a lista prévia (nome, subcategoria e foto,
   em ordem alfabética). Nada de preço, quantidade, condições ou vendedor. Rascunho dá 404. Tem prévia de
   link (imagem OG) para WhatsApp e redes. API: `GET /pregoes/:id/publico`, em cache; invalidar
   `CACHE_PROXIMOS` limpa junto o cache de todas as páginas públicas.

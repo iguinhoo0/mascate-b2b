@@ -12,6 +12,15 @@ export function Contagem({ ate, className, aoZerar }: { ate: string; className?:
   }, []);
   const ms = agora === null ? null : new Date(ate).getTime() - agora;
   if (ms !== null && ms <= 0) return <>{aoZerar ?? <span className={className}>AO VIVO</span>}</>;
+  // Com mais de 1 dia pela frente, mostra em dias; HH:MM:SS fica só pra última reta.
+  if (ms !== null && ms > 86_400_000) {
+    const dias = Math.floor(ms / 86_400_000);
+    return (
+      <span className={`tabular-nums ${className ?? ''}`} aria-label={`Começa em ${dias} dia${dias > 1 ? 's' : ''}`} suppressHydrationWarning>
+        {dias} DIA{dias > 1 ? 'S' : ''}
+      </span>
+    );
+  }
   const s = ms === null ? 0 : Math.floor(ms / 1000);
   const p = (n: number) => String(n).padStart(2, '0');
   const hh = p(Math.floor(s / 3600));
