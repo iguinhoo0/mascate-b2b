@@ -15,8 +15,8 @@ export default function CadastroPage() {
           <h2 className="text-2xl leading-tight md:text-[32px]">Lotes de estoque ao vivo, para quem compra com CNPJ.</h2>
           <ul className="flex flex-col gap-3.5 text-base leading-normal text-[#333]">
             <li className="flex gap-3"><Check />Gratuito para compradores</li>
-            <li className="flex gap-3"><Check />Preço, quantidade, condições e frete no mesmo card</li>
-            <li className="flex gap-3"><Check />Você negocia direto com o vendedor</li>
+            <li className="flex gap-3"><Check />Preço, quantidade, condições e frete</li>
+            <li className="flex gap-3"><Check />Nós conectamos você com o vendedor</li>
           </ul>
           <ProximoPregaoCard />
         </section>

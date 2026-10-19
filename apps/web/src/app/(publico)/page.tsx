@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AcoesCabecalho } from '@/components/AcoesCabecalho';
+import { CarrosselItens } from '@/components/CarrosselItens';
 import { Contagem } from '@/components/Contagem';
 import { Wordmark } from '@/components/Wordmark';
 import { WHATSAPP_MASCATE, buscarCategorias, buscarProximosPregoes } from '@/lib/api';
@@ -94,7 +95,7 @@ export default async function Home() {
             <p className="text-sm font-bold">Só para empresas com CNPJ · Cadastro gratuito</p>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-[20px] bg-preto p-6 text-white shadow-[10px_10px_0_#FF5A1F]">
+          <div className="flex min-w-0 flex-col gap-4 rounded-[20px] bg-preto p-6 text-white shadow-[10px_10px_0_#FF5A1F]">
             {destaque ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -113,18 +114,7 @@ export default async function Home() {
                   <span className="font-extrabold">{destaque.itens.length} lotes neste pregão</span>
                   <span className="text-[#CCC]">ordem revelada ao vivo</span>
                 </div>
-                <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
-                  {itensCarrossel.map((i) => (
-                    <div key={i.nome} className="flex w-28 shrink-0 snap-start flex-col gap-1.5 rounded-xl bg-white p-2 text-preto">
-                      <div className="aspect-square w-full overflow-hidden rounded-lg bg-cinza-claro">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        {i.foto && <img src={i.foto} alt="" className="h-full w-full object-cover" />}
-                      </div>
-                      <span className="truncate text-xs font-extrabold">{i.nome}</span>
-                      {i.subcategoria && <span className="truncate text-[10px] font-bold text-laranja-escuro">{i.subcategoria}</span>}
-                    </div>
-                  ))}
-                </div>
+                <CarrosselItens itens={itensCarrossel} />
                 <Link href="/pregoes" className="rounded-xl bg-amarelo py-3.5 text-center font-extrabold text-preto no-underline">VER OS {destaque.itens.length} ITENS</Link>
                 {depois && <p className="text-center text-sm text-[#CCC]">Depois: {dia(depois.inicio).toLowerCase()}, {hora(depois.inicio)} · pregão de {depois.categoria}</p>}
               </>

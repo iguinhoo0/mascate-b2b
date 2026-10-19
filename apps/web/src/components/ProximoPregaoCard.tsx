@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { PregaoResumoDto } from '@mascate/shared';
 import { chamarApi } from '@/lib/cliente';
+import { contagem } from '@/lib/tempo';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo',
@@ -12,12 +13,6 @@ const fmt = new Intl.DateTimeFormat('pt-BR', {
   hour: '2-digit',
   minute: '2-digit',
 });
-
-function contagem(ms: number) {
-  const s = Math.max(0, Math.floor(ms / 1000));
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
-}
 
 /** Bloco preto "Próximo pregão" com contagem regressiva. */
 export function ProximoPregaoCard() {
