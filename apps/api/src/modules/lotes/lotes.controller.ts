@@ -67,6 +67,11 @@ export class LotesController {
     return this.lotes.atualizar(id, dados, confirmarAnonimato);
   }
 
+  @Post('lotes/:id/duplicar')
+  duplicar(@Param('id') id: string) {
+    return this.lotes.duplicar(id);
+  }
+
   @Post('lotes/:id/fotos')
   @UseInterceptors(FileInterceptor('foto', { limits: { fileSize: 5 * 1024 * 1024 } }))
   adicionarFoto(@Param('id') id: string, @UploadedFile() foto?: Express.Multer.File) {

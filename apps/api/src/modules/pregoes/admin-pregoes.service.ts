@@ -212,6 +212,37 @@ export class AdminPregoesService {
     return this.obter(id);
   }
 
+  /** Copia categoria, parâmetros e os lotes ainda aprovados como um rascunho novo, pra agilizar a montagem. */
+  async duplicar(id: string, agora = new Date()): Promise<PregaoAdminDto> {
+    const original = await this.prisma.db.pregao.findUnique({
+      where: { id },
+      select: {
+        categoriaId: true,
+        titulo: true,
+        duracaoLoteSegundos: true,
+        duracaoRepescagemSegundos: true,
+        maxLotesRepescagem: true,
+        slots: { where: { fase: 'principal' }, orderBy: { ordem: 'asc' }, select: { loteId: true, lote: { select: { status: true } } } },
+      },
+    });
+    if (!original) throw new NotFoundException({ mensagem: 'Pregão não encontrado.' });
+    const loteIds = original.slots.filter((s) => s.lote.status === 'aprovado').map((s) => s.loteId);
+    // Data só pra passar da validação (precisa ser futura); o admin ajusta antes de publicar.
+    const inicio = new Date(agora.getTime() + 24 * 3600_000);
+    return this.criar(
+      {
+        categoriaId: original.categoriaId,
+        titulo: original.titulo ? `${original.titulo} (cópia)` : null,
+        inicio: inicio.toISOString(),
+        duracaoLoteSegundos: original.duracaoLoteSegundos,
+        duracaoRepescagemSegundos: original.duracaoRepescagemSegundos,
+        maxLotesRepescagem: original.maxLotesRepescagem,
+        loteIds,
+      },
+      agora,
+    );
+  }
+
   async publicar(id: string, agora = new Date()): Promise<PregaoAdminDto> {
     const p = await this.obter(id);
     if (p.status !== 'rascunho') throw new BadRequestException({ mensagem: 'Só um rascunho pode ser publicado.' });

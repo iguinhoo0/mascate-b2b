@@ -36,6 +36,11 @@ export class AdminPregoesController {
     return this.pregoes.atualizar(id, body);
   }
 
+  @Post(':id/duplicar')
+  duplicar(@Param('id') id: string) {
+    return this.pregoes.duplicar(id);
+  }
+
   @Post(':id/publicar')
   publicar(@Param('id') id: string) {
     return this.pregoes.publicar(id);

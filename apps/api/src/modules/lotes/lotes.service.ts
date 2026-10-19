@@ -29,6 +29,48 @@ export class LotesService {
     return paraLoteAdminDto(lote);
   }
 
+  /** Copia um lote (inclusive fotos) como rascunho novo, pra agilizar a criação de lotes parecidos. */
+  async duplicar(id: string): Promise<LoteAdminDto> {
+    const original = await this.prisma.db.lote.findUnique({
+      where: { id },
+      select: {
+        vendedorId: true,
+        categoriaId: true,
+        subcategoriaId: true,
+        nome: true,
+        marca: true,
+        descricao: true,
+        precoUnitarioCentavos: true,
+        unidade: true,
+        quantidadeTotal: true,
+        tipoMinimo: true,
+        quantidadeMinima: true,
+        valorMinimoCentavos: true,
+        formasPagamento: true,
+        frete: true,
+        cidadeOrigem: true,
+        ufOrigem: true,
+        disponibilidade: true,
+        validade: true,
+        conservacao: true,
+        registroSanitario: true,
+        fotos: { select: { url: true, ordem: true }, orderBy: { ordem: 'asc' } },
+      },
+    });
+    if (!original) throw new NotFoundException({ mensagem: 'Lote não encontrado.' });
+    const { fotos, ...dados } = original;
+    const copia = await this.prisma.db.lote.create({
+      data: {
+        ...dados,
+        nome: `${dados.nome} (cópia)`,
+        status: 'rascunho',
+        fotos: { create: fotos.map((f) => ({ url: f.url, ordem: f.ordem })) },
+      },
+      select: selectLoteAdmin,
+    });
+    return paraLoteAdminDto(copia);
+  }
+
   async categorias(): Promise<CategoriaComSubDto[]> {
     return this.prisma.db.categoria.findMany({
       orderBy: [{ ordem: 'asc' }, { nome: 'asc' }],
