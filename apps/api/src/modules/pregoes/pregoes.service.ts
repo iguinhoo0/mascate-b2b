@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { PregaoPublicoDto, PregaoResumoDto } from '@mascate/shared';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CACHE_PROXIMOS, CachePublicoService, PREFIXO_PREGAO_PUBLICO } from '../cache/cache-publico.service';
+import { CACHE_PROXIMOS, CACHE_PROXIMOS_COMPRADOR, CachePublicoService, PREFIXO_PREGAO_PUBLICO } from '../cache/cache-publico.service';
 import { montarListaPrevia } from './pregoes.mapper';
 
 @Injectable()
@@ -14,7 +14,12 @@ export class PregoesService {
   /** Público e muito acessado: vem do cache; o banco só é lido depois de alguma mudança. */
   proximos(): Promise<PregaoResumoDto[]> {
     // Validade longa de segurança; as mudanças reais invalidam na hora.
-    return this.cache.obter(CACHE_PROXIMOS, 6 * 3_600_000, () => this.buscarProximos());
+    return this.cache.obter(CACHE_PROXIMOS, 6 * 3_600_000, () => this.buscarProximos(false));
+  }
+
+  /** Mesma lista, com preço — só pra quem está logado (ver SessaoGuard na rota). Cache separado do público. */
+  proximosComprador(): Promise<PregaoResumoDto[]> {
+    return this.cache.obter(CACHE_PROXIMOS_COMPRADOR, 6 * 3_600_000, () => this.buscarProximos(true));
   }
 
   /**
@@ -43,7 +48,18 @@ export class PregoesService {
         categoria: { select: { nome: true } },
         slots: {
           where: { fase: 'principal' },
-          select: { fim: true, lote: { select: { nome: true, subcategoria: { select: { nome: true } }, fotos: { select: { url: true }, orderBy: { ordem: 'asc' }, take: 1 } } } },
+          select: {
+            fim: true,
+            lote: {
+              select: {
+                nome: true,
+                subcategoria: { select: { nome: true } },
+                fotos: { select: { url: true }, orderBy: { ordem: 'asc' }, take: 1 },
+                precoUnitarioCentavos: true,
+                unidade: true,
+              },
+            },
+          },
         },
       },
     });
@@ -61,7 +77,7 @@ export class PregoesService {
   }
 
   /** Pregões publicados que ainda não terminaram, com a lista prévia dos itens. */
-  private async buscarProximos(): Promise<PregaoResumoDto[]> {
+  private async buscarProximos(comPreco: boolean): Promise<PregaoResumoDto[]> {
     const pregoes = await this.prisma.db.pregao.findMany({
       where: { status: { in: ['publicado', 'ao_vivo', 'repescagem'] } },
       orderBy: { inicio: 'asc' },
@@ -73,8 +89,18 @@ export class PregoesService {
         categoria: { select: { nome: true } },
         slots: {
           where: { fase: 'principal' },
-          // Só os campos da lista prévia: nada do vendedor.
-          select: { lote: { select: { nome: true, subcategoria: { select: { nome: true } }, fotos: { select: { url: true }, orderBy: { ordem: 'asc' }, take: 1 } } } },
+          // Preço e unidade só saem no DTO quando comPreco (montarListaPrevia decide); nada do vendedor nunca.
+          select: {
+            lote: {
+              select: {
+                nome: true,
+                subcategoria: { select: { nome: true } },
+                fotos: { select: { url: true }, orderBy: { ordem: 'asc' }, take: 1 },
+                precoUnitarioCentavos: true,
+                unidade: true,
+              },
+            },
+          },
         },
       },
     });
@@ -85,7 +111,7 @@ export class PregoesService {
       categoria: p.categoria.nome,
       inicio: p.inicio.toISOString(),
       status: p.status as PregaoResumoDto['status'],
-      itens: montarListaPrevia(p.slots.map((s) => s.lote)),
+      itens: montarListaPrevia(p.slots.map((s) => s.lote), comPreco),
     }));
   }
 }

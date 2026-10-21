@@ -4,11 +4,17 @@
  * (razão social, nome, CNPJ, contato, logo). Nunca devolva a entidade do Prisma.
  */
 
-/** Item da lista prévia do pregão: nome, subcategoria e foto, em ordem alfabética. */
+/**
+ * Item da lista prévia do pregão: nome, subcategoria e foto, em ordem alfabética.
+ * Preço e unidade só vêm preenchidos pra quem está logado (endpoint /pregoes/proximos/comprador);
+ * na versão pública (home, link de divulgação) sempre chegam null.
+ */
 export interface ItemListaPreviaDto {
   nome: string;
   subcategoria: string | null;
   foto: string | null;
+  precoUnitarioCentavos: number | null;
+  unidade: string | null;
 }
 
 export interface PregaoResumoDto {

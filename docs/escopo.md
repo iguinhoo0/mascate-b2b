@@ -137,7 +137,7 @@ São 4 pregões por dia útil, 2 de manhã e 2 à tarde, cada um com 2 horas e a
 Regras:
 
 - Todos os compradores veem o mesmo lote ao mesmo tempo, com cronômetro regressivo.
-- Antes do pregão, o comprador vê a lista dos itens: nome do produto, subcategoria e foto, em ordem alfabética, sem preço, quantidade nem condições. Durante o pregão a ordem continua oculta, e a sala mostra o lote atual e quantos ainda faltam.
+- Antes do pregão, o comprador vê a lista dos itens: nome do produto, subcategoria, foto e preço (preço só aparece pra quem está logado; a versão pública, sem login, nunca leva preço), sem quantidade nem outras condições. Durante o pregão a ordem continua oculta, e a sala mostra o lote atual e quantos ainda faltam.
 - Encerrado o tempo, o lote sai do palco e o próximo entra automaticamente.
 - Se houver mais de 10 lotes sem interesse, a repescagem pega os 10 primeiros sorteados; os demais encerram.
 - Ao fim do pregão ou da repescagem, o lote encerra a participação. Para voltar, o vendedor faz nova inscrição.

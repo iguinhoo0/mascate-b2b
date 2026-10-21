@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import type { PregaoResumoDto, UsuarioSessaoDto } from '@mascate/shared';
+import { formatarCentavos, type PregaoResumoDto, type UsuarioSessaoDto } from '@mascate/shared';
 import { chamarApi } from '@/lib/cliente';
 import { contagem, dia, hora } from '@/lib/tempo';
 import { CarregandoTela } from '@/components/Carregando';
@@ -16,7 +16,8 @@ function ListaItens({ pregao, todos }: { pregao: PregaoResumoDto; todos: boolean
           <tr className="border-b-2 border-preto text-xs font-extrabold uppercase tracking-wide text-cinza">
             <th className="py-2 pr-3">Foto</th>
             <th className="py-2 pr-3">Produto</th>
-            <th className="py-2">Categoria</th>
+            <th className="py-2 pr-3">Categoria</th>
+            <th className="py-2">Preço</th>
           </tr>
         </thead>
         <tbody>
@@ -29,7 +30,10 @@ function ListaItens({ pregao, todos }: { pregao: PregaoResumoDto; todos: boolean
                 </div>
               </td>
               <td className="py-2 pr-3 font-bold">{i.nome}</td>
-              <td className="py-2 text-sm font-bold text-laranja-escuro">{i.subcategoria ?? '—'}</td>
+              <td className="py-2 pr-3 text-sm font-bold text-laranja-escuro">{i.subcategoria ?? '—'}</td>
+              <td className="py-2 text-sm font-bold">
+                {i.precoUnitarioCentavos != null ? `${formatarCentavos(i.precoUnitarioCentavos)}${i.unidade ? ` / ${i.unidade}` : ''}` : '—'}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -44,7 +48,7 @@ export function ProximosPregoes({ usuario }: { usuario: UsuarioSessaoDto }) {
   const [verTodos, setVerTodos] = useState<string | null>(null);
 
   useEffect(() => {
-    const carregar = () => chamarApi<PregaoResumoDto[]>('/pregoes/proximos').then(setPregoes).catch(() => setPregoes([]));
+    const carregar = () => chamarApi<PregaoResumoDto[]>('/pregoes/proximos/comprador').then(setPregoes).catch(() => setPregoes([]));
     carregar();
     const t = setInterval(() => setAgora(Date.now()), 1000);
     const r = setInterval(carregar, 60_000);
@@ -134,8 +138,8 @@ export function ProximosPregoes({ usuario }: { usuario: UsuarioSessaoDto }) {
             <section className="rounded-[14px] bg-amarelo p-5">
               <span className="font-extrabold">Como funciona a sala</span>
               <p className="mt-2 text-sm leading-relaxed">
-                Cada lote fica poucos minutos no palco. Preço e condições aparecem só ao vivo. Lotes sem interesse voltam na
-                repescagem, no fim do pregão.
+                Cada lote fica poucos minutos no palco. Quantidade, pedido mínimo e frete aparecem só ao vivo. Lotes sem interesse
+                voltam na repescagem, no fim do pregão.
               </p>
             </section>
           </aside>

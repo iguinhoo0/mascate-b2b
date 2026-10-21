@@ -15,10 +15,17 @@ export class PregoesController {
     private readonly sala: SalaService,
   ) {}
 
-  /** Público: usado na página inicial e em "Próximos pregões". */
+  /** Público, sem preço: usado na página inicial e no link de divulgação. */
   @Get('proximos')
   proximos() {
     return this.pregoes.proximos();
+  }
+
+  /** Mesma lista, com preço — exige login (qualquer papel). Usado em "Próximos pregões" do comprador. */
+  @Get('proximos/comprador')
+  @UseGuards(SessaoGuard)
+  proximosComprador() {
+    return this.pregoes.proximosComprador();
   }
 
   /** Público: página do pregão para divulgação (/p/<id>). */

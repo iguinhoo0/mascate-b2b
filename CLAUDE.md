@@ -17,7 +17,9 @@ Referência visual de cada tela: `docs/mockups/` (abra o HTML no navegador).
   entidade do Prisma, e use `select` explícito nas queries do comprador.
 - Cada pregão tem UMA categoria. Nunca misturar categorias num pregão.
 - A lista prévia do pregão mostra nome do produto, subcategoria e foto, em ordem
-  alfabética, sem preço, quantidade ou condições.
+  alfabética, sem quantidade ou condições. Preço só aparece pra quem está logado
+  (`GET /pregoes/proximos/comprador`, com `SessaoGuard`); a versão pública
+  (`GET /pregoes/proximos`, home e link de divulgação) nunca leva preço.
 - Interesse só é aceito se o slot do lote está no palco agora e o comprador está
   aprovado. Um interesse por comprador por lote por pregão.
 - O estado do pregão vem do banco (slots com início e fim). Não guarde estado do

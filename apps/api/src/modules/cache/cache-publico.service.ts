@@ -23,12 +23,15 @@ export class CachePublicoService {
     this.itens.delete(chave);
     // A página pública de cada pregão (/p/<id>) muda junto com a lista de próximos.
     if (chave === CACHE_PROXIMOS) {
+      this.itens.delete(CACHE_PROXIMOS_COMPRADOR);
       for (const k of this.itens.keys()) if (k.startsWith(PREFIXO_PREGAO_PUBLICO)) this.itens.delete(k);
     }
   }
 }
 
 export const CACHE_PROXIMOS = 'pregoes:proximos';
+/** Mesma lista, mas com preço — só servida a quem está logado. Nunca cruza com CACHE_PROXIMOS. */
+export const CACHE_PROXIMOS_COMPRADOR = 'pregoes:proximos:comprador';
 export const CACHE_CATEGORIAS = 'categorias';
 export const PREFIXO_PREGAO_PUBLICO = 'pregao:';
 

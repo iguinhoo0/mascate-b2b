@@ -132,3 +132,12 @@ Estas decisões foram tomadas depois de `escopo.md` e `arquitetura.md` e valem p
 - Páginas públicas (home, `/p/<id>`) conferem a sessão no navegador e mostram o atalho para a área logada.
 - Fotos: o banco guarda só a chave (`lotes/<id>/<arquivo>.webp`); a URL é montada na leitura com
   `R2_PUBLIC_URL` (endereço público do bucket, `https://pub-xxxx.r2.dev` ou domínio próprio).
+
+## Preço na prévia pra quem está logado (21/10/2026)
+- A lista prévia (`ItemListaPreviaDto`) ganhou `precoUnitarioCentavos` e `unidade`, sempre `null` na versão
+  pública. `montarListaPrevia(lotes, comPreco)` só preenche quando `comPreco=true`.
+- `GET /pregoes/proximos` continua público, sem preço (home e link de divulgação `/p/<id>`).
+- `GET /pregoes/proximos/comprador` é a mesma lista, com preço, atrás de `SessaoGuard` (qualquer papel
+  logado). Cache separado (`CACHE_PROXIMOS_COMPRADOR`), invalidado junto com `CACHE_PROXIMOS`.
+- `/p/<id>` (página pública de divulgação) nunca leva preço, mesmo logado — é link externo, pode circular
+  fora da plataforma.
